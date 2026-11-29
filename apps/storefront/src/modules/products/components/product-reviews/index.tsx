@@ -519,8 +519,17 @@ export default async function ProductReviews({ product, bostonColours, campaignP
   // Reviews are below the purchase controls and have a complete local
   // fallback. Do not make the primary PDP wait on a slow reviews service.
   const storedReviews = await getStoreReviewsWithin()
-  const storedWrittenReviews =
-    storedReviews?.reviews.filter((review) => !review.image_url) ?? null
+  const writtenReviews = storedReviews?.reviews.filter((review) => !review.image_url)
+  const bradReview = writtenReviews?.find((review) => review.reviewer_name.trim().toLowerCase() === "brad white")
+  const storedWrittenReviews = writtenReviews && bostonColours
+    ? [
+        ...(bradReview ? [bradReview] : []),
+        ...writtenReviews.filter((review) =>
+          review.id !== bradReview?.id &&
+          review.reviewer_name.trim().toLowerCase() !== "manaia edwards"
+        ),
+      ]
+    : writtenReviews ?? null
   const featuredWrittenReviews = storedWrittenReviews?.slice(0, 4) ?? null
   const storedPhotoReviews =
     storedReviews?.reviews.filter((review) => review.image_url) ?? null

@@ -66,9 +66,9 @@ export default function BostonProduct({ colours, region, initialProductId }: { c
           product={product} region={region} productDetailsDefaultOpen={false}
           colourSelector={colourSelector}
           offerPrice={duo ? 270 : undefined}
-          purchaseConfigurator={duo ? <>
+          purchaseConfigurator={duo ? (fitGuidance) => <>
             <BostonOfferSwitch duo={duo} onChange={setDuo} />
-            <BostonDuoBuilder colours={colours} initialColour={selected} onPreviewColour={setSelected} />
+            <BostonDuoBuilder fitGuidance={fitGuidance} colours={colours} initialColour={selected} onPreviewColour={setSelected} />
           </> : undefined}
         /> : <>{colourSelector}<p className="text-sm text-[#555]">Choose another colour to view available sizes.</p></>}
       </div>

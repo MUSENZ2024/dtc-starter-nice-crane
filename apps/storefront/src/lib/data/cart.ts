@@ -154,6 +154,32 @@ export async function addToCart({
   await revalidateCartState()
 }
 
+/** Add both Duo selections in one Medusa workflow; all prices stay server-side. */
+export async function addDuoToCart({ variantIds, model, requestId, countryCode }: {
+  variantIds: string[]; model: "Boston" | "Arizona"; requestId: string; countryCode: string
+}) {
+  if (process.env.NODE_ENV === "development" && !["localhost", "127.0.0.1", "::1"].includes(new URL(process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000").hostname)) {
+    throw new Error("The local Duo backend is not running. Please restart the local preview with its Medusa backend.")
+  }
+  if (variantIds.length !== 2 || variantIds.some(id => !id)) throw new Error("Choose a size for both pairs.")
+  let cart = await getOrSetCart(countryCode)
+  if (!cart) throw new Error("Unable to open your bag. Please try again.")
+  const headers = await getAuthHeaders()
+  const add = (cartId: string) => sdk.client.fetch<{ cart_id: string }>(`/store/carts/${cartId}/duo`, {
+    method: "POST", headers, body: { variant_ids: variantIds, model, request_id: requestId },
+  })
+  try {
+    await add(cart.id)
+  } catch (error) {
+    if (!isRecoverableStaleCartError(error)) medusaError(error)
+    await resetCartState()
+    cart = await getOrSetCart(countryCode)
+    if (!cart) throw new Error("Unable to open your bag. Please try again.")
+    await add(cart.id).catch(medusaError)
+  }
+  await revalidateCartState()
+}
+
 export async function updateLineItem({
   lineId,
   quantity,

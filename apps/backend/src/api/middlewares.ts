@@ -1,3 +1,4 @@
+import { PostStoreDuoSchema } from "./store/carts/[id]/duo/route"
 import { allowFields, configureStoreSearch, defineMiddlewares, validateAndTransformBody, validateAndTransformQuery } from "@medusajs/framework/http"
 import { PostStoreReviewSchema } from "./store/reviews/route"
 import { PostAdminReviewStatusSchema } from "./admin/reviews/[id]/status/route"
@@ -36,6 +37,7 @@ export default defineMiddlewares({
   // These public Store API fields are used by the existing storefront but are
   // outside Medusa's core allowlists. Keep each grant limited to its route.
   routes: [
+    { matcher: "/store/carts/:id/duo", method: "POST", middlewares: [validateAndTransformBody(PostStoreDuoSchema)] },
     {
       matcher: "/store/search",
       middlewares: [configureStoreSearch({ allowed_indexes: { product: true } })],

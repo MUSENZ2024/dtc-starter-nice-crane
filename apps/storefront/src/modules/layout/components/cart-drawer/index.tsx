@@ -249,7 +249,7 @@ export default function CartDrawer({
     return sum + (overriddenQuantity - item.quantity) * (item.unit_price ?? 0)
   }, 0)
   const subtotal =
-    (cart?.subtotal ?? cart?.item_subtotal ?? 0) +
+    (cart?.item_total ?? cart?.subtotal ?? cart?.item_subtotal ?? 0) +
     optimisticSubtotalDelta +
     quantityOverrideDelta
   const itemCount =
@@ -829,6 +829,12 @@ export default function CartDrawer({
               ))}
             </div>
 
+            {!!cart?.discount_total && (
+              <div className="mb-2 flex items-center justify-between text-[12px] text-muse-text-muted">
+                <span>Discount applied</span>
+                <span>−{money(cart, cart.discount_total)}</span>
+              </div>
+            )}
             <div className="mb-1.5 flex items-baseline justify-between">
               <span className="text-[13px] font-medium text-muse-text-muted">Subtotal</span>
               <span className="text-[20px] font-black tracking-tight text-muse-black">

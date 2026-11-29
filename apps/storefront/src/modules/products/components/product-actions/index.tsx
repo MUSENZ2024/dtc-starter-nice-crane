@@ -27,7 +27,7 @@ type ProductActionsProps = {
   disabled?: boolean
   campaignWinterSeason?: boolean
   colourSelector?: ReactNode
-  purchaseConfigurator?: ReactNode
+  purchaseConfigurator?: (fitGuidance: ReactNode) => ReactNode
   offerPrice?: number
   productDetailsDefaultOpen?: boolean
 }
@@ -1172,6 +1172,53 @@ export default function ProductActions({
     void (isEditingLine ? handleAddToCart() : handleBuyNow())
   }
 
+  const fitGuidance = (!useBagDimensions && <><div className="mt-3 flex items-center justify-between text-[12.5px] text-[#666]">
+            <span>
+              <strong className="font-semibold text-[#0A0A0A]">
+                {fitSummary}
+              </strong>
+            </span>
+            {!useWatchSizing && (
+              <button
+                type="button"
+                onClick={(event) => openSizeGuide(event.currentTarget)}
+                className="min-h-11 px-2 font-semibold text-[#C1440E]"
+              >
+                View chart →
+              </button>
+            )}
+          </div>
+          {!useBirkenstockSizing && <p className="mt-2 rounded-[12px] bg-white px-3.5 py-2.5 text-[12.5px] font-medium leading-5 text-[#666] ring-1 ring-[#E8E6E0]">
+            <strong className="font-bold text-[#0A0A0A]">Wrong size?</strong>{" "}
+            30-day returns on eligible items. Change-of-mind return postage is at your cost.
+          </p>}
+
+          {!useWatchSizing && <div className="mt-3 rounded-[14px] bg-[#F8F7F4] p-4">
+            <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#666]">
+              {usePumaSizing ? "Fit guide" : <>What {MUSE_REVIEW_SUMMARY.total} buyers say about fit</>}
+            </div>
+            <div className="mb-2 flex h-2 overflow-hidden rounded-full">
+              <span
+                className="h-full bg-[#999]"
+                style={{ width: fitSizedDown }}
+              />
+              <span
+                className="h-full bg-[#1F7A3A]"
+                style={{ width: fitTrueToSize }}
+              />
+              <span
+                className="h-full bg-[#C1440E]"
+                style={{ width: fitSizedUp }}
+              />
+            </div>
+            <div className="flex flex-wrap gap-3.5 text-[11.5px] text-[#666]">
+              <span>{fitSizedDown} sized down</span>
+              <span>{fitTrueToSize} true to size</span>
+              <span>{fitSizedUp} sized up</span>
+            </div>
+          </div>}
+          </>)
+
   return (
     <div className="pb-4 small:pt-1">
       <div
@@ -1255,7 +1302,7 @@ export default function ProductActions({
         showText
       />
 
-      {purchaseConfigurator ?? <>
+      {purchaseConfigurator ? purchaseConfigurator(fitGuidance) : <>
       {colourSelector}
 
       {colourOption && (
@@ -1415,65 +1462,7 @@ export default function ProductActions({
               Sizes are shown in EU.
             </p>
           )}
-          {!useBagDimensions && <><div className="mt-3 flex items-center justify-between text-[12.5px] text-[#666]">
-            <span>
-              <strong className="font-semibold text-[#0A0A0A]">
-                {fitSummary}
-              </strong>
-            </span>
-            {!useWatchSizing && (
-              <button
-                type="button"
-                onClick={(event) => openSizeGuide(event.currentTarget)}
-                className="min-h-11 px-2 font-semibold text-[#C1440E]"
-              >
-                View chart →
-              </button>
-            )}
-          </div>
-          <p className="mt-2 rounded-[12px] bg-white px-3.5 py-2.5 text-[12.5px] font-medium leading-5 text-[#666] ring-1 ring-[#E8E6E0]">
-            {useBirkenstockSizing ? (
-              <>
-                <strong className="font-bold text-[#0A0A0A]">
-                  Size sold out?
-                </strong>{" "}
-                DM @muse.nz for a standard-delivery pair or restock notice.
-              </>
-            ) : (
-              <>
-                <strong className="font-bold text-[#0A0A0A]">
-                  Wrong size?
-                </strong>{" "}
-                30-day returns on eligible items. Change-of-mind return postage is at your cost.
-              </>
-            )}
-          </p>
-
-          {!useWatchSizing && <div className="mt-3 rounded-[14px] bg-[#F8F7F4] p-4">
-            <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#666]">
-              {usePumaSizing ? "Fit guide" : <>What {MUSE_REVIEW_SUMMARY.total} buyers say about fit</>}
-            </div>
-            <div className="mb-2 flex h-2 overflow-hidden rounded-full">
-              <span
-                className="h-full bg-[#999]"
-                style={{ width: fitSizedDown }}
-              />
-              <span
-                className="h-full bg-[#1F7A3A]"
-                style={{ width: fitTrueToSize }}
-              />
-              <span
-                className="h-full bg-[#C1440E]"
-                style={{ width: fitSizedUp }}
-              />
-            </div>
-            <div className="flex flex-wrap gap-3.5 text-[11.5px] text-[#666]">
-              <span>{fitSizedDown} sized down</span>
-              <span>{fitTrueToSize} true to size</span>
-              <span>{fitSizedUp} sized up</span>
-            </div>
-          </div>}
-          </>}
+          {fitGuidance}
         </div>
       )}
 
@@ -1535,7 +1524,7 @@ export default function ProductActions({
 
       </>}
 
-      <div className="mb-6">
+      <div className={purchaseConfigurator ? "mb-6 mt-5" : "mb-6"}>
         <PaymentBadges className="justify-start" />
       </div>
 

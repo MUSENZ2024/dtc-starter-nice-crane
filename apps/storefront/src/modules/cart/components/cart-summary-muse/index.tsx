@@ -26,7 +26,7 @@ export default function CartSummaryMuse({ cart }: Props) {
   const [discountCode, setDiscountCode] = useState("")
   const [discountError, setDiscountError] = useState("")
   const [isPending, startTransition] = useTransition()
-  const subtotal = cart.subtotal ?? cart.item_subtotal ?? 0
+  const subtotal = cart.item_total ?? cart.subtotal ?? cart.item_subtotal ?? 0
   const shippingFree = subtotal >= FREE_SHIPPING_THRESHOLD
   const shippingTotal = cart.shipping_total ?? 0
   const total = cart.total ?? subtotal + shippingTotal
@@ -118,6 +118,12 @@ export default function CartSummaryMuse({ cart }: Props) {
               {formatMoney(subtotal)}
             </span>
           </div>
+          {!!cart.discount_total && (
+            <div className="flex items-center justify-between text-[13.5px] text-muse-text-muted">
+              <span>Discount applied</span>
+              <span>−{formatMoney(cart.discount_total)}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-[13.5px] text-muse-text-muted">
             <span>Shipping</span>
             <span
