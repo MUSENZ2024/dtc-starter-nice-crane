@@ -36,6 +36,8 @@ export const subscribeToMarketing = (input: {
 
 export const recordMarketingCaptureEvent = (input: {
   event_type: string
+  variant?: "christmas_2026"
+  outcome?: "subscribed" | "already_subscribed" | "preference_updated"
   source: MarketingSource
   preference?: MarketingPreference
   page_type: string

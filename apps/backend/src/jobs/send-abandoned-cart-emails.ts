@@ -1,3 +1,6 @@
+import { MARKETING_MODULE } from "../modules/marketing"
+import MarketingModuleService from "../modules/marketing/service"
+import { getRecoveryConfiguration } from "../lib/recovery-configuration"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ABANDONED_CART_MODULE } from "../modules/abandoned-cart"
 import AbandonedCartModuleService from "../modules/abandoned-cart/service"
@@ -147,7 +150,10 @@ export default async function sendAbandonedCartEmails(container: MedusaContainer
   const logger = container.resolve("logger")
   const query = container.resolve("query")
   const service: AbandonedCartModuleService = container.resolve(ABANDONED_CART_MODULE)
-  const cutoff = new Date(Date.now() - 60 * 60 * 1000)
+  const marketing: MarketingModuleService = container.resolve(MARKETING_MODULE)
+  const configuration = await getRecoveryConfiguration(marketing)
+  if (!configuration.enabled) return
+  const cutoff = new Date(Date.now() - configuration.inactivity_minutes * 60 * 1000)
   const lookback = getLookbackDate()
   let offset = 0
   let totalCount = 0

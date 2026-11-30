@@ -1,3 +1,4 @@
+import { sendTrackedEmail } from "../lib/send-tracked-email"
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { Modules } from "@medusajs/framework/utils"
 import Stripe from "stripe"
@@ -228,8 +229,8 @@ export default async function orderPlacedOwnerAlertHandler({
 
     if (ownerEmail) {
       try {
-        await notificationModule.createNotifications({
-          to: ownerEmail,
+        await sendTrackedEmail(container, {
+          category: "owner_alert", to: ownerEmail,
           from: process.env.MUSE_EMAIL_FROM || "orders@musenz.com",
           channel: "email",
           template: "new-order-owner-alert",

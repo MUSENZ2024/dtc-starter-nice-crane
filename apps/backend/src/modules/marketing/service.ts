@@ -1,3 +1,6 @@
+import EmailFlowControl from "./models/email-flow-control"
+import EmailMessage from "./models/email-message"
+import EmailInteraction from "./models/email-interaction"
 import { MedusaService } from "@medusajs/framework/utils"
 import MarketingConsentEvent from "./models/marketing-consent-event"
 import MarketingPreferenceEvent from "./models/marketing-preference-event"
@@ -16,6 +19,9 @@ import MarketingCampaignRecipient from "./models/marketing-campaign-recipient"
 import MarketingControl from "./models/marketing-control"
 
 class MarketingModuleService extends MedusaService({
+  EmailFlowControl,
+  EmailMessage,
+  EmailInteraction,
   MarketingSubscriber,
   MarketingConsentEvent,
   MarketingPreferenceEvent,

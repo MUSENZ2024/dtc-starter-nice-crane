@@ -1,0 +1,44 @@
+.backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 65%); }
+.viewport { position: fixed; inset: 0; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.center { min-height: 100%; display: flex; align-items: center; justify-content: center; }
+.panel { --ribbon: #991322; position: relative; display: grid; width: 100%; max-width: 1000px; grid-template-columns: 45% 55%; overflow: hidden; border-radius: 4px; background: var(--muse-cream); color: var(--muse-black); box-shadow: 0 24px 80px rgb(0 0 0 / 28%); }
+.panel ::selection { background: var(--ribbon); color: white; }
+.panel :is(button, input, a):focus-visible { outline: 2px solid var(--ribbon); outline-offset: 4px; }
+.close { position: absolute; z-index: 1; left: 12px; top: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--muse-black); border: 0; border-radius: 0; transition: opacity 150ms; }
+.close:hover { opacity: .65; }
+.photograph { background: #e3e3e0; }
+.photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.content { padding: 38px 40px 34px; align-self: center; }
+.wordmark { display: block; width: 156px; height: auto; filter: brightness(0); margin-bottom: 26px; }
+.title { font-family: var(--font-roboto-condensed), 'Roboto Condensed', sans-serif; font-size: clamp(52px, 6.5vw, 88px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .94; letter-spacing: -.035em; margin: 0 0 18px; }
+.title span { display: block; white-space: nowrap; }
+.title em { color: var(--ribbon); font-style: inherit; }
+.tagline { font-size: 19px; font-weight: 800; line-height: 1.3; margin: 0 0 12px; }
+.description { font-size: 16px; line-height: 1.5; margin: 0 0 24px; }
+.label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 7px; }
+.input { display: block; width: 100%; min-width: 0; height: 50px; border: 1px solid #85817b; background: white; padding: 0 14px; border-radius: 0; color: var(--muse-black); font-size: 16px; caret-color: var(--ribbon); }
+.input::placeholder { color: #68645f; opacity: 1; }
+.submit { width: 100%; min-height: 50px; margin-top: 14px; padding: 12px 16px; background: var(--ribbon); color: white; font-size: 16px; font-weight: 800; line-height: 1.25; text-transform: uppercase; transition: background 150ms; }
+.submit:hover { background: #790d1a; }
+.submit:disabled { opacity: .65; cursor: wait; }
+.consent { color: #5e5954; font-size: 12px; line-height: 1.5; margin-top: 14px; }
+.consent a { text-decoration: underline; text-underline-offset: 3px; }
+.error { color: var(--ribbon); font-size: 14px; line-height: 1.4; margin-top: 12px; }
+.successTitle { font-family: var(--font-roboto-condensed), 'Roboto Condensed', sans-serif; font-size: 64px; font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: -.03em; margin-bottom: 20px; }
+@media (max-width: 767px) {
+  .viewport { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .panel { max-width: 420px; grid-template-columns: 1fr; }
+  .photograph { height: clamp(160px, 28svh, 235px); }
+  .photograph img { object-fit: cover; object-position: center 43%; }
+  .close { left: 8px; top: 8px; }
+  .content { padding: 22px 24px 24px; }
+  .wordmark { width: 132px; margin-bottom: 15px; }
+  .title { font-size: clamp(48px, 13.6vw, 60px); margin-bottom: 12px; }
+  .title span { display: block; white-space: nowrap; }
+  .tagline { font-size: 17px; margin-bottom: 9px; }
+  .description { font-size: 14px; line-height: 1.45; margin-bottom: 17px; }
+  .consent { font-size: 11px; margin-top: 11px; }
+  .submit { font-size: 14px; margin-top: 11px; }
+  .successTitle { font-size: 50px; }
+}
+@media (max-width: 360px) { .content { padding: 18px 20px 22px; } .title { font-size: 46px; } }

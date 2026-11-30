@@ -10,6 +10,7 @@ import {
 
 export type UnsubscribeMarketingProfileInput = {
   subscriber_id: string
+  message_token?: string
   source: MarketingSource
 }
 
@@ -39,6 +40,14 @@ export const unsubscribeMarketingProfileStep = createStep(
     }
 
     const now = new Date()
+    if (input.message_token) {
+      const [message] = await service.listEmailMessages({ tracking_token: input.message_token, email: subscriber.email_normalized }, { take: 1 })
+      if (message) {
+        const key = `unsubscribe:${message.id}`
+        const [existing] = await service.listEmailInteractions({ deduplication_key: key }, { take: 1 })
+        if (!existing) await service.createEmailInteractions({ message_id: message.id, campaign_id: message.campaign_id, kind: "unsubscribed", occurred_at: now, source: "consent_form", deduplication_key: key })
+      }
+    }
     await service.updateMarketingSubscribers({
       id: subscriber.id,
       status: "unsubscribed",

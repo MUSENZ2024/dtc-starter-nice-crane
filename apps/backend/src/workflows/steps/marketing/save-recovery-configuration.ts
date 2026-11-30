@@ -1,0 +1,5 @@
+import { createStep,StepResponse } from "@medusajs/framework/workflows-sdk"
+import { MARKETING_MODULE } from "../../../modules/marketing"
+import MarketingModuleService from "../../../modules/marketing/service"
+export type RecoveryConfigurationInput={enabled:boolean;inactivity_minutes:number;steps:{sequence:number;delay_hours:number;subject:string}[];updated_by:string|null}
+export const saveRecoveryConfigurationStep=createStep("save-recovery-configuration",async(input:RecoveryConfigurationInput,{container})=>{const service:MarketingModuleService=container.resolve(MARKETING_MODULE);const [existing]=await service.listEmailFlowControls({key:"abandoned_cart"},{take:1});const configuration={inactivity_minutes:input.inactivity_minutes,steps:input.steps};const saved=existing?await service.updateEmailFlowControls({id:existing.id,enabled:input.enabled,configuration,updated_by:input.updated_by}):await service.createEmailFlowControls({key:"abandoned_cart",enabled:input.enabled,configuration,updated_by:input.updated_by});return new StepResponse({configuration:saved})})

@@ -54,6 +54,7 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      { source: "/marketing", destination: "/marketing.html" },
       {
         source: "/analytics",
         destination: "/analytics.html",

@@ -15,6 +15,15 @@ describe("marketing reporting", () => {
     expect(report.sources[0]).toMatchObject({ source: "welcome_popup", subscribers: 1, attributed_orders: 1, revenue: 180 })
   })
 
+  test("reports tracked clicks without inventing provider delivery", () => {
+    const report = buildMarketingReport({ subscribers: [subscriber], captures: [], emails: [{ subscriber_id: "sub_1", status: "sent", sent_at: "2026-07-09T12:00:00Z", first_clicked_at: "2026-07-09T13:00:00Z", first_opened_at: "2026-07-09T12:30:00Z" }], enrollments: [], issuances: [], attributions: [], range })
+    expect(report.kpis.sent_click_rate).toBe(1)
+    expect(report.kpis.recorded_clicks).toBe(1)
+    expect(report.kpis.recorded_opens).toBe(1)
+    expect(report.kpis.recorded_deliveries).toBe(0)
+    expect(report.kpis.delivery_rate).toBe(0)
+  })
+
   test("deduplicates attribution fixtures by order id", () => expect(reconcileAttributions([{ order_id: "a", amount: 1 }, { order_id: "a", amount: 1 }, { order_id: "b", amount: 2 }])).toHaveLength(2))
   test("formats NZD and Auckland dates", () => { expect(formatNZD(180)).toMatch(/180\.00/); expect(aucklandDateKey("2026-07-20T13:30:00Z")).toBe("2026-07-21") })
   test("uses identical inclusive Auckland date filters", () => { expect(range.start.toISOString()).toBe("2026-06-30T12:00:00.000Z"); expect(range.end.toISOString()).toBe("2026-07-31T11:59:59.999Z") })

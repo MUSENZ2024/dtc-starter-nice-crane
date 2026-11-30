@@ -21,6 +21,7 @@ export type PostStoreMarketingSubscribe = z.infer<
 
 export const PostStoreMarketingUnsubscribeSchema = z.object({
   token: z.string().min(20).max(2048),
+  message_token: z.string().min(24).max(128).optional(),
 })
 
 export type PostStoreMarketingUnsubscribe = z.infer<
@@ -41,6 +42,8 @@ export type PostStoreMarketingPreferences = z.infer<
 export const PostStoreMarketingEventSchema = z.object({
   session_id: z.string().trim().min(8).max(128),
   event_type: z.enum(MARKETING_CAPTURE_EVENT_TYPES),
+  variant: z.enum(["christmas_2026"]).optional(),
+  outcome: z.enum(["subscribed", "already_subscribed", "preference_updated"]).optional(),
   source: z.enum(MARKETING_SOURCES),
   preference: z.enum(MARKETING_PREFERENCES).optional(),
   page_type: z.enum(["home", "product", "store", "collection", "other"]),

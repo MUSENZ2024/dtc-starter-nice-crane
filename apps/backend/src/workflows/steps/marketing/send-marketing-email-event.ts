@@ -1,8 +1,9 @@
+import { sendTrackedEmail } from "../../../lib/send-tracked-email"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { MARKETING_MODULE } from "../../../modules/marketing"
 import MarketingModuleService from "../../../modules/marketing/service"
-import { renderMarketingWelcomeEmail } from "../../../lib/marketing-welcome-email"
+import { renderMarketingWelcomeContent } from "../../../lib/marketing-welcome-email"
 import { postEnrollmentOrderFilters } from "../../../lib/marketing-welcome-purchase"
 
 const boundedError = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 500)
@@ -39,9 +40,9 @@ export const sendMarketingEmailEventStep = createStep("send-marketing-email-even
   await service.updateMarketingEmailEvents({ id: event.id, status: "sending", send_started_at: new Date(), attempt_count: event.attempt_count + 1 })
   try {
     const storefront = process.env.STOREFRONT_URL || "https://musenz.com"
-    const html = await renderMarketingWelcomeEmail({ templateKey: event.template_key, previewText: event.preview_text_snapshot, firstName: subscriber.first_name, code: String(snapshot.code), expiresAt: expiresAt.toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", dateStyle: "medium", timeStyle: "short" }), preference: String(snapshot.preference || "everything"), unsubscribeUrl: `${storefront}/marketing/unsubscribe?token=${encodeURIComponent(String(snapshot.unsubscribe_token))}`, shopUrl: `${storefront}/store?utm_source=muse_email&utm_medium=email&utm_campaign=welcome` })
+    const content = await renderMarketingWelcomeContent({ templateKey: event.template_key, previewText: event.preview_text_snapshot, firstName: subscriber.first_name, code: String(snapshot.code), expiresAt: expiresAt.toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", dateStyle: "medium", timeStyle: "short" }), preference: String(snapshot.preference || "everything"), unsubscribeUrl: `${storefront}/marketing/unsubscribe?token=${encodeURIComponent(String(snapshot.unsubscribe_token))}`, shopUrl: `${storefront}/store?utm_source=muse_email&utm_medium=email&utm_campaign=welcome` })
     const from = event.template_key === "welcome_personal_checkin" ? "Sarah at MUSE NZ <sarah@musenz.com>" : process.env.MUSE_EMAIL_FROM || "MUSE NZ <orders@musenz.com>"
-    const notifications = await container.resolve(Modules.NOTIFICATION).createNotifications({ to: subscriber.email_normalized, from, channel: "email", content: { subject: event.subject_snapshot, html } })
+    const notifications = await sendTrackedEmail(container, { category: "welcome", email_event_id: event.id, tracking_token: event.tracking_token, to: subscriber.email_normalized, from, channel: "email", content: { ...content, subject: content.subject || event.subject_snapshot } })
     const notification = Array.isArray(notifications) ? notifications[0] : notifications
     await service.updateMarketingEmailEvents({ id: event.id, status: "sent", sent_at: new Date(), provider_notification_id: notification?.id || null, last_error: null })
     return new StepResponse<SendResult, Record<string, never>>({ sent: true, event_id: event.id }, {})

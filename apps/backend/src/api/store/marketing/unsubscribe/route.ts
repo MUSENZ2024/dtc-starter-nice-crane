@@ -13,7 +13,7 @@ export async function POST(
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "Invalid unsubscribe link")
   }
   await unsubscribeMarketingProfileWorkflow(req.scope).run({
-    input: { subscriber_id: subscriberId, source: "campaign_landing_page" },
+    input: { subscriber_id: subscriberId, message_token: req.validatedBody.message_token, source: "campaign_landing_page" },
   })
   res.status(200).json({ success: true, status: "unsubscribed" })
 }

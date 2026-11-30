@@ -72,8 +72,10 @@ export const buildMarketingReport = (input: ReportingInput) => {
   const issuances = input.issuances.filter((item) => inRange(item.issued_at, input.range))
   const attributions = reconcileAttributions(input.attributions.filter((item) => inRange(item.occurred_at, input.range)))
   const sent = emails.filter((item) => ["sent","delivered","opened","clicked","bounced","complained"].includes(item.status)).length
-  const delivered = emails.filter((item) => ["delivered","opened","clicked"].includes(item.status)).length
+  const delivered = emails.filter((item) => item.delivered_at || item.status === "delivered").length
   const clicked = new Set(emails.filter((item) => item.first_clicked_at || item.status === "clicked").map((item) => item.subscriber_id)).size
+  const clickedEmails = emails.filter((item) => item.first_clicked_at || item.status === "clicked").length
+  const openedEmails = emails.filter((item) => item.first_opened_at || item.status === "opened").length
   const failed = emails.filter((item) => item.status === "failed").length
   const bounced = emails.filter((item) => item.status === "bounced").length
   const complained = emails.filter((item) => item.status === "complained").length
@@ -123,7 +125,7 @@ export const buildMarketingReport = (input: ReportingInput) => {
 
   return {
     range: { from: input.range.from, to: input.range.to, time_zone: input.range.time_zone }, currency_code: "nzd",
-    kpis: { active_subscribers: activeSubscribers, new_subscribers: newSubscribers, unsubscribes, emails_sent: sent, delivery_rate: rate(delivered, sent), click_rate: rate(clicked, delivered), welcome_conversion_rate: rate(converted, enrollments.length), attributed_orders: attributions.length, attributed_revenue: revenue, revenue_per_new_subscriber: rate(revenue, newSubscribers), discount_cost: discount, net_attributed_revenue: revenue - discount, abandoned: input.abandoned || { active_carts: 0, recovered_revenue: 0 } },
+    kpis: { active_subscribers: activeSubscribers, new_subscribers: newSubscribers, unsubscribes, emails_sent: sent, delivery_rate: rate(delivered, sent), click_rate: rate(clicked, delivered), sent_click_rate: rate(clickedEmails, sent), recorded_opens: openedEmails, recorded_clicks: clickedEmails, recorded_deliveries: delivered, welcome_conversion_rate: rate(converted, enrollments.length), attributed_orders: attributions.length, attributed_revenue: revenue, revenue_per_new_subscriber: rate(revenue, newSubscribers), discount_cost: discount, net_attributed_revenue: revenue - discount, abandoned: input.abandoned || { active_carts: 0, recovered_revenue: 0 } },
     funnel: { eligible_sessions: eligible, popup_views: popupViews, preference_selections: preferences, signups: successes, flow_entrants: enrollments.length, purchasers: converted, popup_view_rate: rate(popupViews, eligible), preference_completion_rate: rate(preferences, popupViews), signup_conversion_rate: rate(successes, popupViews), flow_conversion_rate: rate(converted, enrollments.length), offer_redemption_rate: rate(redeemed, issuances.length) },
     time_series: [...dayMap.values()].sort((a,b) => a.date.localeCompare(b.date)),
     sources: [...sourceMap.values()].map((row) => ({ ...row, conversion_rate: rate(row.attributed_orders, row.subscribers) })).sort((a,b) => b.subscribers - a.subscribers),

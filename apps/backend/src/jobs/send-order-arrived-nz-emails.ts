@@ -1,3 +1,4 @@
+import { sendTrackedEmail } from "../lib/send-tracked-email"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import {
@@ -85,7 +86,8 @@ export default async function sendOrderArrivedNzEmails(container: MedusaContaine
         continue
       }
 
-      await notificationModule.createNotifications({
+      await sendTrackedEmail(container, {
+        category: "order_arrived",
         to: orderWithTotals.email,
         from: process.env.MUSE_EMAIL_FROM || "orders@musenz.com",
         channel: "email",

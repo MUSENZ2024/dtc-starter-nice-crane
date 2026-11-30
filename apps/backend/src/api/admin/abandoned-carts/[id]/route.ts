@@ -1,3 +1,5 @@
+import { MARKETING_MODULE } from "../../../../modules/marketing"
+import MarketingModuleService from "../../../../modules/marketing/service"
 import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
@@ -34,6 +36,9 @@ export async function GET(
     { campaign_id: campaign.id },
     { order: { sequence_number: "ASC" } },
   );
+  const marketing: MarketingModuleService = req.scope.resolve(MARKETING_MODULE);
+  const messages = await marketing.listEmailMessages({ recovery_id: campaign.id, is_test: false }, { take: 1000 });
+  const interactions = messages.length ? await marketing.listEmailInteractions({ message_id: messages.map(m => m.id) }, { take: 100000 }) : [];
   const { data: carts } = await query.graph({
     entity: "cart",
     fields: [
@@ -115,7 +120,12 @@ export async function GET(
           ? null
           : numeric(campaign.recovered_revenue),
     },
-    events,
+    events: events.map(event => {
+      const mine = messages.filter(m => m.source_event_id === event.id);
+      const ids = new Set(mine.map(m => m.id));
+      const activity = interactions.filter(i => ids.has(i.message_id));
+      return { ...event, total_opens: mine.length ? activity.filter(i => i.kind === "open").length : null, total_clicks: mine.length ? activity.filter(i => i.kind === "click").length : null };
+    }),
     cart: carts[0]
       ? {
           ...carts[0],

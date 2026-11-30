@@ -1,3 +1,6 @@
+import { buildEmailLedgerReport } from "../../../../lib/email-ledger-report"
+import { buildWelcomeReport } from "../../../../lib/welcome-report"
+import { buildPopupReport } from "../../../../lib/popup-report"
 import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MARKETING_MODULE } from "../../../../modules/marketing"
 import MarketingModuleService from "../../../../modules/marketing/service"
@@ -20,6 +23,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       marketing.listMarketingAttributionEvents({ occurred_at: dateFilter }, { take: 100_000, relations: ["subscriber", "email_event", "enrollment"] }),
       abandoned.listAbandonedCartCampaigns({}, { take: 100_000 }),
     ])
+    const ledger = await marketing.listEmailMessages({ is_test: false, created_at: dateFilter }, { take: 100000 })
+    const interactions = ledger.length ? await marketing.listEmailInteractions({ message_id: ledger.map(m => m.id) }, { take: 100000 }) : []
     const report = buildMarketingReport({
       subscribers, captures, emails, enrollments, issuances, attributions, range,
       abandoned: {
@@ -27,7 +32,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
         recovered_revenue: carts.reduce((sum, item) => sum + numberValue(item.recovered_revenue), 0),
       },
     })
-    res.status(200).json(report)
+    res.status(200).json({ ...report, all_email_traffic: buildEmailLedgerReport(ledger, interactions), popup: buildPopupReport(captures), welcome: buildWelcomeReport(emails.filter(e => { const at = new Date(e.sent_at || e.scheduled_at); return at >= range.start && at <= range.end })) })
   } catch (error) {
     res.status(400).json({ message: error instanceof Error ? error.message : "Invalid reporting range" })
   }

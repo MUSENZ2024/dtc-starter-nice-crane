@@ -1,3 +1,4 @@
+import { sendTrackedEmail } from "../lib/send-tracked-email"
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { Modules } from "@medusajs/framework/utils"
 import { render, pretty } from "@react-email/render"
@@ -483,7 +484,8 @@ export default async function orderPlacedHandler({
           : getOrderPlacedStandardTemplate(props)
     const html = await pretty(await render(template))
 
-    await notificationModule.createNotifications({
+    await sendTrackedEmail(container, {
+        category: "order_confirmation",
       to: recipient,
       from: process.env.MUSE_EMAIL_FROM || "orders@musenz.com",
       channel: "email",

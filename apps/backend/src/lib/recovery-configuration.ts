@@ -1,0 +1,3 @@
+import type MarketingModuleService from "../modules/marketing/service"
+export const DEFAULT_RECOVERY_CONFIGURATION={enabled:true,inactivity_minutes:60,steps:[{sequence:1,delay_hours:0,subject:"Your MUSE cart is waiting"},{sequence:2,delay_hours:24,subject:"Did you need help with your MUSE order?"},{sequence:3,delay_hours:72,subject:"A reminder about your MUSE cart"}]}
+export async function getRecoveryConfiguration(service:MarketingModuleService){const [row]=await service.listEmailFlowControls({key:"abandoned_cart"},{take:1});return row?{...DEFAULT_RECOVERY_CONFIGURATION,...row.configuration,enabled:row.enabled}:DEFAULT_RECOVERY_CONFIGURATION}

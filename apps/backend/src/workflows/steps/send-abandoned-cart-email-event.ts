@@ -1,3 +1,7 @@
+import { MARKETING_MODULE } from "../../modules/marketing"
+import MarketingModuleService from "../../modules/marketing/service"
+import { getRecoveryConfiguration } from "../../lib/recovery-configuration"
+import { sendTrackedEmail } from "../../lib/send-tracked-email"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk";
 import { Modules } from "@medusajs/framework/utils";
 import { ABANDONED_CART_MODULE } from "../../modules/abandoned-cart";
@@ -14,6 +18,9 @@ export const sendAbandonedCartEmailEventStep = createStep(
     const service: AbandonedCartModuleService = container.resolve(
       ABANDONED_CART_MODULE,
     );
+    const marketing: MarketingModuleService = container.resolve(MARKETING_MODULE)
+    const configuration = await getRecoveryConfiguration(marketing)
+    if (!configuration.enabled) return new StepResponse({ sent: false, cart_id: "", campaign_id: "", cart_metadata: {} })
     const notificationModule = container.resolve(Modules.NOTIFICATION);
     const query = container.resolve("query");
     const event = await service.retrieveAbandonedCartEmailEvent(event_id);
@@ -28,6 +35,23 @@ export const sendAbandonedCartEmailEventStep = createStep(
         campaign_id: campaign.id,
         cart_metadata: {},
       });
+    }
+
+    const [profile] = await marketing.listMarketingSubscribers({ email_normalized: campaign.email.trim().toLowerCase() }, { take: 1 })
+    if (profile && ["unsubscribed", "suppressed"].includes(profile.status)) {
+      await service.updateAbandonedCartEmailEvents({ id: event.id, status: "cancelled", cancelled_at: new Date(), error_message: "known_marketing_suppression" })
+      return new StepResponse({ sent: false, cart_id: event.cart_id, campaign_id: campaign.id, cart_metadata: {} })
+    }
+    if (event.sequence_number > 1) {
+      const [previous] = await service.listAbandonedCartEmailEvents({ campaign_id: campaign.id, sequence_number: event.sequence_number - 1 }, { take: 1 })
+      if (!previous?.sent_at || previous.status !== "sent") return new StepResponse({ sent: false, cart_id: event.cart_id, campaign_id: campaign.id, cart_metadata: {} })
+      const saved = (campaign.snapshot as any)?.recovery_configuration?.steps
+      const gapHours = saved ? saved[event.sequence_number - 1].delay_hours - saved[event.sequence_number - 2].delay_hours : event.sequence_number === 2 ? 24 : 48
+      const earliest = new Date(new Date(previous.sent_at).getTime() + gapHours * 3600000)
+      if (earliest > new Date()) {
+        await service.updateAbandonedCartEmailEvents({ id: event.id, scheduled_at: earliest })
+        return new StepResponse({ sent: false, cart_id: event.cart_id, campaign_id: campaign.id, cart_metadata: {} })
+      }
     }
 
     const { data: carts } = await query.graph({
@@ -71,8 +95,8 @@ export const sendAbandonedCartEmailEventStep = createStep(
         event.sequence_number as AbandonedCartSequenceNumber,
         event.tracking_token,
       );
-      const notifications = await notificationModule.createNotifications({
-        to: campaign.email,
+      const notifications = await sendTrackedEmail(container, {
+        category: "abandoned_cart", recovery_id: campaign.id, source_event_id: event.id, to: campaign.email,
         from: process.env.MUSE_EMAIL_FROM || "orders@musenz.com",
         channel: "email",
         content: { subject: event.subject, html },

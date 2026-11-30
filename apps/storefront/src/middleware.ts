@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
   // Static tools served straight from /public that intentionally have no
   // locale segment (e.g. the analytics dashboard) — let the rewrite in
   // next.config.js resolve these instead of prefixing them with /nz.
-  if (request.nextUrl.pathname === "/analytics") {
+  if (["/analytics", "/marketing", "/marketing/unsubscribe"].includes(request.nextUrl.pathname)) {
     return NextResponse.next()
   }
 

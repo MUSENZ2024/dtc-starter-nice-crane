@@ -5,6 +5,8 @@ import MarketingModuleService from "../../../modules/marketing/service"
 
 export type RecordMarketingCaptureEventInput = {
   session_id_hash: string
+  variant?: "christmas_2026"
+  outcome?: "subscribed" | "already_subscribed" | "preference_updated"
   event_type: "eligible" | "popup_viewed" | "preference_selected" | "form_viewed" | "submitted" | "succeeded" | "dismissed" | "error"
   source: string
   preference?: "footwear" | "outerwear" | "restocks" | "everything"
@@ -26,8 +28,10 @@ export const recordMarketingCaptureEventStep = createStep(
     if (recent.length >= 100) {
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Event limit reached")
     }
+    const { variant, outcome, ...fields } = input
     const event = await service.createMarketingCaptureEvents({
-      ...input,
+      ...fields,
+      metadata: { ...(variant ? { variant } : {}), ...(outcome ? { outcome } : {}) },
       preference: input.preference ?? null,
       occurred_at: new Date(),
     })

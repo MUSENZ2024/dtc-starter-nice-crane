@@ -1,0 +1,11 @@
+# Christmas welcome, popup and marketing dashboard release
+
+30 November 2026. Approved five-step welcome copy and imagery replace the runtime welcome content. Sarah's step uses NotificationContent.text without HTML or an open pixel. Other steps have HTML and text alternatives. Live $20 first-order offer minimum verified as NZ$150; validity120hours, single-use, noncombinable. No Christmas delivery guarantee. Existing flow steps and scheduled welcome subject snapshots update idempotently; original delays, sent history and enrollments stay in place.
+
+Popup records eligible sessions, views, submissions, successful responses, dismissals and errors. New-subscriber versus existing-subscriber outcomes stay distinct. Christmas variant and device/date breakdowns appear in dashboard, with CSV exports. Local preview is excluded from capture and signup. Popup successful local browser suppression/dismissal remains unchanged.
+
+Dashboard: /marketing using its existing private marketing password/key, configured as secret Cloud storefront build/runtime variables. All-email ledger and detailed campaign reports require three included marketing module migrations. Shared sender wraps campaign, welcome, recovery, order and internal-alert emails. Historical sent HTML cannot acquire tracking retroactively. Provider delivery/bounce/complaint relay is still an external dependency; those values are never inferred from opens/clicks. Text-only messages do not have open tracking. Replies are not collected by this system.
+
+Security: API credentials stay server-side, proxy requires a private gate and same-origin mutations, public tracking destinations use HMAC signatures. Existing unsubscribe confirmation is retained and message-linked. Popup metrics are client-observed and not a guaranteed count of distinct people. No bulk campaign or test email was dispatched during release verification.
+
+Validation: production offer read; 15 focused tests (plain-text preservation, HTML escaping, signed links, popup metrics, reporting); Medusa/backend and Admin builds; Next storefront build; dashboard JavaScript syntax. Post-deploy verify public assets and popup, authenticated dashboard/preview/report responses, tracking route and migration health.

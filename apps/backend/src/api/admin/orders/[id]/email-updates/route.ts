@@ -1,3 +1,4 @@
+import { sendTrackedEmail } from "../../../../../lib/send-tracked-email"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "zod"
 import {
@@ -56,7 +57,8 @@ export async function POST(
     return
   }
 
-  await notificationModule.createNotifications({
+  await sendTrackedEmail(req.scope, {
+        category: "order_manual",
     to: order.email,
     from: process.env.MUSE_EMAIL_FROM || "orders@musenz.com",
     channel: "email",

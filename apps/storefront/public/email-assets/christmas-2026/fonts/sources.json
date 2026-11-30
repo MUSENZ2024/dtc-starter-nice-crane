@@ -1,0 +1,27 @@
+[
+  {
+    "file": "Barlow-Regular.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-Regular.ttf",
+    "bytes": 104068
+  },
+  {
+    "file": "Barlow-SemiBold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-SemiBold.ttf",
+    "bytes": 108348
+  },
+  {
+    "file": "Barlow-Bold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-Bold.ttf",
+    "bytes": 108220
+  },
+  {
+    "file": "BarlowCondensed-Bold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+    "bytes": 109912
+  },
+  {
+    "file": "BarlowCondensed-ExtraBold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf",
+    "bytes": 110296
+  }
+]
