@@ -65,6 +65,9 @@ export default function RealProofVideo({ src, poster }: RealProofVideoProps) {
           src={poster}
           alt="Customer photo"
           loading="lazy"
+          decoding="async"
+          width={240}
+          height={426}
           className="h-full w-full object-cover"
         />
       )}

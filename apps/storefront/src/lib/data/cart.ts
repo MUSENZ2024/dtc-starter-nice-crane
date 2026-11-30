@@ -1,5 +1,6 @@
 "use server"
 
+import { hasAppliedPromotion } from "@lib/util/applied-promotion"
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
@@ -454,13 +455,19 @@ export async function addPromotionCode(
   }
 
   try {
-    await sdk.store.cart.addPromotions(
+    const { cart } = await sdk.store.cart.addPromotions(
       cartId,
       { promo_codes: [code.trim()] },
       {},
       headers
     )
     await revalidateCartState()
+    if (!hasAppliedPromotion(cart, code)) {
+      return {
+        success: false,
+        error: "This code has not reduced your total yet. Check its minimum spend and eligible items. For delivery offers, select a delivery method first.",
+      }
+    }
     return { success: true }
   } catch (error) {
     if (isRecoverableStaleCartError(error)) {

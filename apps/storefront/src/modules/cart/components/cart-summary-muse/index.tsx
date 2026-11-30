@@ -89,7 +89,7 @@ export default function CartSummaryMuse({ cart }: Props) {
                 aria-describedby={discountError ? "cart-discount-error" : undefined}
                 placeholder="Discount code"
                 maxLength={24}
-                className="flex-1 rounded-full border border-muse-input bg-white px-[14px] py-[11px] font-inter text-[12.5px] uppercase tracking-[0.04em] outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-[#bbb] focus:border-muse-black"
+                className="flex-1 rounded-full border border-muse-input bg-white px-[14px] py-[11px] font-inter text-base uppercase tracking-[0.04em] outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-[#bbb] focus:border-muse-black"
               />
               <button
                 type="submit"

@@ -1,4 +1,5 @@
 import { instagram } from "assets/performance/brand"
+import { proofImages } from "assets/performance/proof"
 import RealProofVideo from "./real-proof-video"
 
 const PROOF_ITEMS = [
@@ -77,10 +78,15 @@ export default function RealProofSection() {
             className="flex-shrink-0 overflow-hidden rounded-[18px] bg-[#0A0A0A] [aspect-ratio:9/16] [scroll-snap-align:start] [width:calc((100vw-18px-24px)/3.15)] small:w-[220px] small:rounded-[22px] large:w-[260px]"
           >
             {item.type === "video" ? (
-              <RealProofVideo src={item.src} poster={item.poster} />
+              <RealProofVideo src={item.src} poster={proofImages[item.poster].small.src} />
             ) : (
               <img
-                src={item.src}
+                src={proofImages[item.src].small.src}
+                srcSet={`${proofImages[item.src].small.src} 240w, ${proofImages[item.src].large.src} 520w`}
+                sizes="(max-width: 1023px) 120px, 260px"
+                width={proofImages[item.src].large.width}
+                height={proofImages[item.src].large.height}
+                decoding="async"
                 alt="Customer photo"
                 loading="lazy"
                 className="h-full w-full object-cover"

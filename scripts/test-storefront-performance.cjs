@@ -181,6 +181,27 @@ async function regression() {
     fallback.response.products[0].thumbnail,
     "https://example.com/fallback.jpg"
   );
+  calls = [];
+  await api.listProducts({
+    countryCode: "nz",
+    queryParams: { fields: "id,title,handle,status,subtitle", limit: 50 },
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].region_id, undefined, "subtitle-only recommendation indexes must avoid pricing context");
+  calls = [];
+  const rich = await api.listProducts({
+    countryCode: "nz",
+    pageParam: 2,
+    queryParams: { fields, limit: 32 },
+  });
+  assert.deepEqual(calls.map((q) => q.limit), [12, 12, 8]);
+  assert.deepEqual(calls.map((q) => q.offset), [32, 44, 56]);
+  assert(calls.every((q) => q.region_id === "reg_test"));
+  assert.equal(rich.response.products.length, 32);
+  assert.equal(new Set(rich.response.products.map((p) => p.id)).size, 32);
+  assert.equal(rich.response.products[0].id, "prod_0032");
+  assert.equal(rich.response.count, 235);
+  assert.equal(rich.nextPage, 3);
   console.log(
     "PASS: identities avoid galleries; visible-page hydration; hidden products excluded; deterministic shuffle; distinct pages; page beyond 200; last/out-of-range pages; prices retained; thumbnail fallback"
   );

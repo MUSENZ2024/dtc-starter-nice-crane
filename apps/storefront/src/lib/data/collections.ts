@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { normalizeCatalogueHandle } from "@lib/util/collection-destinations"
 import { HttpTypes } from "@medusajs/types"
 
 export const retrieveCollection = async (id: string) => {
@@ -37,17 +38,31 @@ export const listCollections = async (
         cache: "force-cache",
       }
     )
-    .then(({ collections }) => ({ collections, count: collections.length }))
+    .then(({ collections }) => ({
+      collections: collections.map((collection) => ({
+        ...collection,
+        handle: collection.handle ? normalizeCatalogueHandle(collection.handle) : collection.handle,
+      })),
+      count: collections.length,
+    }))
 }
 
 export const getCollectionByHandle = async (
   handle: string
 ): Promise<HttpTypes.StoreCollection | null> => {
-  return await sdk.client
+  const normalizedHandle = normalizeCatalogueHandle(handle)
+  const collection = await sdk.client
     .fetch<HttpTypes.StoreCollectionListResponse>(`/store/collections`, {
-      query: { handle, fields: "id,title,handle" },
+      query: { handle: normalizedHandle, fields: "id,title,handle" },
       next: { revalidate: 300 },
       cache: "force-cache",
     })
     .then(({ collections }) => collections[0] || null)
+
+  if (collection) return collection
+
+  // Resolve legacy records whose stored handle contains leading whitespace.
+  // Their IDs remain unchanged; links and public URLs use the clean handle.
+  const { collections } = await listCollections()
+  return collections.find((candidate) => candidate.handle === normalizedHandle) || null
 }

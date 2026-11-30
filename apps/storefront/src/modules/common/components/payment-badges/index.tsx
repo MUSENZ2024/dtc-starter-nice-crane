@@ -1,5 +1,7 @@
 "use client"
 
+import { visa, mastercard, amex, applepay, gpay, afterpay, klarna } from "assets/performance/brand"
+
 type PaymentBadgesProps = {
   className?: string
   include?: string[]
@@ -7,13 +9,13 @@ type PaymentBadgesProps = {
 }
 
 const badges = [
-  { src: "/payment-badges/Visa.png", alt: "Visa" },
-  { src: "/payment-badges/mastercard.png", alt: "Mastercard" },
-  { src: "/payment-badges/Amex.png", alt: "American Express" },
-  { src: "/payment-badges/Applepay.png", alt: "Apple Pay" },
-  { src: "/payment-badges/Gpay.png", alt: "Google Pay" },
-  { src: "/payment-badges/Afterpay.png", alt: "Afterpay" },
-  { src: "/payment-badges/Klarna.png", alt: "Klarna" },
+  { src: visa, alt: "Visa" },
+  { src: mastercard, alt: "Mastercard" },
+  { src: amex, alt: "American Express" },
+  { src: applepay, alt: "Apple Pay" },
+  { src: gpay, alt: "Google Pay" },
+  { src: afterpay, alt: "Afterpay" },
+  { src: klarna, alt: "Klarna" },
 ]
 
 export default function PaymentBadges({
@@ -31,7 +33,7 @@ export default function PaymentBadges({
     >
       {visibleBadges.map((badge) => (
         <span
-          key={badge.src}
+          key={badge.alt}
           className={
             variant === "tile"
               ? "flex h-[22px] w-[38px] items-center justify-center overflow-hidden rounded border border-muse-border bg-white"
@@ -40,7 +42,10 @@ export default function PaymentBadges({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={badge.src}
+            src={badge.src.src}
+            width={badge.src.width}
+            height={badge.src.height}
+            decoding="async"
             alt={badge.alt}
             className="h-full w-full object-contain"
             loading="lazy"

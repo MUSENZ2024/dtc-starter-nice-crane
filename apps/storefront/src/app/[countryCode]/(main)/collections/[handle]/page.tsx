@@ -1,7 +1,9 @@
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 
 import { getCollectionByHandle, listCollections } from "@lib/data/collections"
+import { listProducts } from "@lib/data/products"
+import { emptyCollectionDestinations } from "@lib/util/collection-destinations"
 import { listRegions } from "@lib/data/regions"
 import { StoreCollection, StoreRegion } from "@medusajs/types"
 import CollectionTemplate from "@modules/collections/templates"
@@ -87,6 +89,22 @@ export default async function CollectionPage(props: Props) {
 
   if (!collection) {
     notFound()
+  }
+
+  const destination = emptyCollectionDestinations[params.handle]
+  if (destination) {
+    const { response } = await listProducts({
+      countryCode: params.countryCode,
+      queryParams: { collection_id: [collection.id], limit: 1, fields: "id,handle" },
+    })
+    if (response.count === 0) {
+      const query = new URLSearchParams(destination.split("?")[1])
+      if (page) query.set("page", page)
+      if (sortBy) query.set("sortBy", sortBy)
+      const suffix = query.toString()
+      const prefix = params.countryCode === "nz" ? "" : `/${params.countryCode}`
+      redirect(`${prefix}${destination.split("?")[0]}${suffix ? `?${suffix}` : ""}`)
+    }
   }
 
   return (

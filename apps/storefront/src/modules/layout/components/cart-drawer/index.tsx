@@ -780,7 +780,7 @@ export default function CartDrawer({
                         aria-invalid={Boolean(discountError)}
                         aria-describedby={discountError ? "drawer-discount-error" : undefined}
                         placeholder="Discount code"
-                        className="flex-1 rounded-full border border-muse-input bg-white px-4 py-3 text-[12.5px] uppercase tracking-wider outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-muse-text-light focus:border-muse-black"
+                        className="flex-1 rounded-full border border-muse-input bg-white px-4 py-3 text-base uppercase tracking-wider outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-muse-text-light focus:border-muse-black"
                         maxLength={24}
                       />
                       <button

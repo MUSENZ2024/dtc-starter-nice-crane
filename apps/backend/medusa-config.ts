@@ -15,6 +15,13 @@ const required = (name: string, developmentFallback?: string) => {
 }
 
 module.exports = defineConfig({
+  // Cloud supplies the managed Redis caching provider. Local development stays
+  // off by default; standalone production can opt out until a provider is set.
+  featureFlags: {
+    caching: process.env.MEDUSA_ENABLE_CACHE
+      ? process.env.MEDUSA_ENABLE_CACHE === "true"
+      : isProduction,
+  },
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     http: {

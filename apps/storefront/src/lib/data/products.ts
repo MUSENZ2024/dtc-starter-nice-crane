@@ -122,7 +122,7 @@ export const listProducts = async ({
   // identity-only queries. Keep navigation/search/shuffle indexes lightweight;
   // every query that requests pricing, options or stock still gets its region.
   const identityOnly = fields.split(",").every((field) =>
-    ["id", "title", "handle", "status", "created_at", "updated_at", "thumbnail", "*images"].includes(field.trim())
+    ["id", "title", "handle", "status", "subtitle", "created_at", "updated_at", "thumbnail", "*images"].includes(field.trim())
   )
   let region: HttpTypes.StoreRegion | undefined | null
 
@@ -140,22 +140,43 @@ export const listProducts = async ({
     revalidate: revalidateSeconds ?? DEFAULT_PRODUCT_REVALIDATE_SECONDS,
   }
 
-  return sdk.client
-    .fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
+  const requestProducts = (requestOffset: number, requestLimit: number) =>
+    sdk.client.fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
       `/store/products`,
       {
         method: "GET",
         query: {
-          limit,
-          offset,
           ...(region?.id ? { region_id: region.id } : {}),
           ...queryParams,
+          limit: requestLimit,
+          offset: requestOffset,
           fields,
         },
         headers,
         next,
       }
     )
+
+  // Variant-rich recommendation/collection responses can exceed Next's 2 MB
+  // cache-entry limit even at 32 products. Keep each cache entry page-sized;
+  // lightweight identity indexes retain their single large request.
+  const requestOffset = queryParams?.offset ?? offset
+  const batchSize = 12
+  const result = !identityOnly && limit > batchSize
+    ? Promise.all(
+        Array.from({ length: Math.ceil(limit / batchSize) }, (_, index) =>
+          requestProducts(
+            requestOffset + index * batchSize,
+            Math.min(batchSize, limit - index * batchSize)
+          )
+        )
+      ).then((pages) => ({
+        products: pages.flatMap((page) => page.products),
+        count: pages[0]?.count ?? 0,
+      }))
+    : requestProducts(requestOffset, limit)
+
+  return result
     .then(async ({ products, count }) => {
       // Lightweight listing queries omit galleries. Resolve only products
       // missing a thumbnail so every consumer gets the same primary image.
@@ -314,10 +335,8 @@ export const listProductsWithSort = async ({
     }
   }
 
-  // Medusa accepts up to 100 products per catalogue request. The old 24-item
-  // batch size made a price/fulfilment sort pay for as many as five backend
-  // round trips before it could render anything. Two larger batches cover
-  // more candidates with substantially less request overhead.
+  // Read candidates in logical 100-product pages. listProducts keeps rich
+  // API responses small enough for the underlying Next.js fetch cache.
   const pageSize = 100
   const requestedPage = Math.max(page, 1)
   const products: HttpTypes.StoreProduct[] = []

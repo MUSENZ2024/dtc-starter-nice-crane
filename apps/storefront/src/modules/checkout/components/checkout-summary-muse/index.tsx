@@ -163,7 +163,7 @@ export default function CheckoutSummaryMuse({
               aria-invalid={Boolean(discountError)}
               aria-describedby={discountError ? "checkout-discount-error" : undefined}
               placeholder="Discount code"
-              className="min-w-0 flex-1 rounded-full border border-muse-input bg-white px-4 py-3 text-[12.5px] uppercase tracking-wider outline-none transition placeholder:normal-case placeholder:tracking-normal focus:border-muse-black"
+              className="min-w-0 flex-1 rounded-full border border-muse-input bg-white px-4 py-3 text-base uppercase tracking-wider outline-none transition placeholder:normal-case placeholder:tracking-normal focus:border-muse-black"
             />
             <button
               type="submit"

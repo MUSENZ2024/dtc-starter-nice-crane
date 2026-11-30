@@ -1,6 +1,7 @@
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
 import { listProducts } from "@lib/data/products"
+import { normalizeCatalogueHandle } from "@lib/util/collection-destinations"
 import { getBaseURL } from "@lib/util/env"
 import { MetadataRoute } from "next"
 
@@ -29,18 +30,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ])
 
+  // Empty collections are not useful search landing pages. Identity-only
+  // requests avoid loading variants/prices just to check membership.
+  const populatedCollections = await Promise.all(
+    collectionsResult.collections.map(async (collection) => {
+      const { response } = await listProducts({
+        countryCode: "nz",
+        queryParams: { collection_id: [collection.id], limit: 1, fields: "id,handle" },
+      })
+      return response.count > 0 ? collection : null
+    })
+  )
+
   entries.push(
     ...categories
       .filter((category) => category.handle)
       .map((category) => ({
-        url: `${baseUrl}/categories/${category.handle}`,
+        url: `${baseUrl}/categories/${encodeURIComponent(normalizeCatalogueHandle(category.handle!))}`,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       })),
-    ...collectionsResult.collections
-      .filter((collection) => collection.handle)
+    ...populatedCollections
+      .filter((collection): collection is NonNullable<typeof collection> => Boolean(collection?.handle))
       .map((collection) => ({
-        url: `${baseUrl}/collections/${collection.handle}`,
+        url: `${baseUrl}/collections/${encodeURIComponent(normalizeCatalogueHandle(collection.handle!))}`,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       }))
@@ -72,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products
       .filter((product) => product.handle)
       .map((product) => ({
-        url: `${baseUrl}/products/${product.handle}`,
+        url: `${baseUrl}/products/${encodeURIComponent(normalizeCatalogueHandle(product.handle!))}`,
         lastModified: product.updated_at
           ? new Date(product.updated_at)
           : undefined,
