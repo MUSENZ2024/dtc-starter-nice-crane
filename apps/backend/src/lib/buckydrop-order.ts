@@ -44,6 +44,9 @@ export type VariantMapRow = {
 
 const COUNTRY_NAMES: Record<string, string> = { nz: "New Zealand", au: "Australia" }
 
+// Fallback contact phone when a customer's shipping address has none; BuckyDrop requires one.
+const FALLBACK_SHIPPING_PHONE = "0224741903"
+
 // Medusa money/quantity fields can arrive as numbers, strings or BigNumber-shaped objects.
 const toNumber = (v: unknown): number => {
   if (v === null || v === undefined || v === "") return NaN
@@ -68,9 +71,7 @@ export function buildShopOrderPayload(
   if (!a?.address_1 || !a.city || !a.country_code || !a.first_name) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, `Order ${order.id} has an incomplete shipping address`)
   }
-  if (!a.phone) {
-    throw new MedusaError(MedusaError.Types.INVALID_DATA, `Order ${order.id} has no shipping phone (required by BuckyDrop)`)
-  }
+  const phone = a.phone || FALLBACK_SHIPPING_PHONE
   const byVariant = new Map(maps.map((m) => [m.variant_id, m]))
   const items = order.items ?? []
   const missing = items.filter((i) => !i.variant_id || !byVariant.has(i.variant_id))
@@ -101,7 +102,7 @@ export function buildShopOrderPayload(
     partnerOrderNo: partnerOrderNoFor(order),
     partnerOrderNoName: `MUSE order #${order.display_id ?? order.id}`.slice(0, 64),
     contactName: [a.first_name, a.last_name].filter(Boolean).join(" ").slice(0, 100),
-    contactPhone: a.phone,
+    contactPhone: phone,
     email: order.email ?? undefined,
     country: COUNTRY_NAMES[a.country_code.toLowerCase()] ?? cc,
     countryCode: cc,
