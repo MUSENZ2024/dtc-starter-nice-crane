@@ -24,7 +24,7 @@ async function proxy(request:NextRequest,context:{params:Promise<{path:string[]}
   if(request.method==="POST"){
    const body=await request.text();if(Buffer.byteLength(body)>300000)return json({message:"Request exceeds 300 KB."},413)
    const target=path==="recovery-config"?"/admin/marketing/recovery-config":path.startsWith("recovery/")?"/admin/marketing/"+path:"/admin/marketing/"+path
-   const response=await fetch((process.env.MEDUSA_BACKEND_URL||process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL||"http://localhost:9000").replace(/\/$/, "")+target,{method:"POST",headers:{Authorization:`Basic ${Buffer.from(key+":").toString("base64")}`,"Content-Type":"application/json"},body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)})
+   const response=await fetch((process.env.MEDUSA_BACKEND_URL||process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL||"http://localhost:9000").replace(/\/$/, "")+target,{method:"POST",headers:{Authorization:`Basic ${Buffer.from(key+":").toString("base64")}`,"Content-Type":"application/json"},body,cache:"no-store",redirect:"manual",signal:AbortSignal.timeout(20000)})
    clearMarketingReadCache();return new NextResponse(await response.text(),{status:response.status,headers:{...safeHeaders,"Content-Type":response.headers.get("content-type")||"application/json"}})
   }
   if(path==="flow-catalog"){

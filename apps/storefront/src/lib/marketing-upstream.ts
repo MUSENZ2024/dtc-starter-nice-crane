@@ -15,7 +15,7 @@ export async function marketingRead(path:string,force=false):Promise<MarketingRe
  const requestEpoch=epoch
  const task=(async()=>{
   try{
-   const response=await fetch(origin+path,{headers:{Authorization:`Basic ${Buffer.from(key+":").toString("base64")}`},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)})
+   const response=await fetch(origin+path,{headers:{Authorization:`Basic ${Buffer.from(key+":").toString("base64")}`},cache:"no-store",redirect:"manual",signal:AbortSignal.timeout(20000)})
    const result={status:response.status,body:await response.text(),type:response.headers.get("content-type")||"application/json",retrievedAt:Date.now()}
    if(requestEpoch===epoch&&(response.ok||response.status===404)){if(cache.size>=MAX)cache.delete(cache.keys().next().value!);cache.set(id,result)}
    if(!response.ok&&response.status>=500&&previous?.status===200&&age<STALE)return {...previous,stale:true}
