@@ -37,6 +37,12 @@ export default defineMiddlewares({
   // These public Store API fields are used by the existing storefront but are
   // outside Medusa's core allowlists. Keep each grant limited to its route.
   routes: [
+    {
+      // BuckyDrop signs the exact raw JSON body; keep it for signature verification.
+      matcher: "/webhooks/buckydrop",
+      method: ["POST"],
+      bodyParser: { preserveRawBody: true },
+    },
     { matcher: "/store/carts/:id/duo", method: "POST", middlewares: [validateAndTransformBody(PostStoreDuoSchema)] },
     {
       matcher: "/store/search",

@@ -55,6 +55,9 @@ module.exports = defineConfig({
       resolve: "./src/modules/tracking-intelligence",
     },
     {
+      resolve: "./src/modules/buckydrop",
+    },
+    {
       resolve: "@medusajs/medusa/payment",
       options: {
         providers: [
