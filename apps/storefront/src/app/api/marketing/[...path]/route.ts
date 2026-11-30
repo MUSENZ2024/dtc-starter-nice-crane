@@ -24,7 +24,7 @@ async function proxy(request:NextRequest,context:{params:Promise<{path:string[]}
   if(request.method==="POST"){
    const body=await request.text();if(Buffer.byteLength(body)>300000)return json({message:"Request exceeds 300 KB."},413)
    const target=path==="recovery-config"?"/admin/marketing/recovery-config":path.startsWith("recovery/")?"/admin/marketing/"+path:"/admin/marketing/"+path
-   const response=await fetch((process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL||"http://localhost:9000")+target,{method:"POST",headers:{Authorization:`Basic ${Buffer.from(key+":").toString("base64")}`,"Content-Type":"application/json"},body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)})
+   const response=await fetch((process.env.MEDUSA_BACKEND_URL||process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL||"http://localhost:9000").replace(/\/$/, "")+target,{method:"POST",headers:{Authorization:`Basic ${Buffer.from(key+":").toString("base64")}`,"Content-Type":"application/json"},body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)})
    clearMarketingReadCache();return new NextResponse(await response.text(),{status:response.status,headers:{...safeHeaders,"Content-Type":response.headers.get("content-type")||"application/json"}})
   }
   if(path==="flow-catalog"){
@@ -64,5 +64,10 @@ async function proxy(request:NextRequest,context:{params:Promise<{path:string[]}
   }
   if(result.status>=400){let message;try{message=parsed(result).message}catch{}return json({message:message||`Medusa returned HTTP ${result.status}. Please retry.`},result.status)}
   return new NextResponse(result.body,{status:result.status,headers:{...safeHeaders,"Content-Type":result.type,"X-Muse-Retrieved-At":new Date(result.retrievedAt).toISOString(),...(result.stale?{"X-Muse-Stale":"1"}:{}),...(result.type.includes("text/html")?{"Content-Security-Policy":"sandbox; default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https:; font-src https:"}:{}),...(result.type.includes("csv")?{"Content-Disposition":'attachment; filename="muse-export.csv"'}:{})}})
- }catch{return json({message:"Medusa did not respond within 20 seconds. Your last loaded view is kept; please refresh."},502)}
+ }catch(error){
+  const failure=error as Error & {cause?:{code?:string}}
+  console.error("Marketing upstream request failed", {name:failure.name,code:failure.cause?.code,message:failure.message})
+  const timedOut=failure.name==="TimeoutError"||failure.name==="AbortError"
+  return json({message:timedOut?"Medusa did not respond within 20 seconds. Please retry.":"The marketing server connection failed. Please retry shortly.",code:timedOut?"UPSTREAM_TIMEOUT":"UPSTREAM_CONNECTION_FAILED"},502)
+ }
 }

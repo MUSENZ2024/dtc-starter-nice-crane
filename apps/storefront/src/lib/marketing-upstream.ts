@@ -6,7 +6,7 @@ let epoch=0
 const TTL=30_000, STALE=300_000, MAX=120
 export function clearMarketingReadCache(){cache.clear();inFlight.clear();epoch++}
 export async function marketingRead(path:string,force=false):Promise<MarketingRead>{
- const origin=process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL||"http://localhost:9000"
+ const origin=(process.env.MEDUSA_BACKEND_URL||process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL||"http://localhost:9000").replace(/\/$/, "")
  const key=process.env.MUSE_MARKETING_MEDUSA_KEY||""
  const id=createHash("sha256").update(origin+key+path).digest("hex")
  const previous=cache.get(id),age=previous?Date.now()-previous.retrievedAt:Infinity
