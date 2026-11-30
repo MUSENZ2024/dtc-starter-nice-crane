@@ -7,6 +7,7 @@ import type BuckyDropModuleService from "../modules/buckydrop/service"
 // (platform WD, single colourway "As shown", CNY 79). The variant SKU
 // (e.g. MUSE-PUMA-398846-19-EU37.5) carries the EU size, which matches
 // the supplier's own EU sizing directly. Runs once during db:migrate.
+const HANDLE = "puma-speedcat-og-pele-yellow-black"
 const SKU_PREFIX = "MUSE-PUMA-398846-19-EU"
 const PLATFORM = "WD"
 const SPU_CODE = "7599774432"
@@ -35,14 +36,21 @@ export default async function ({ container }: ExecArgs) {
   const svc: BuckyDropModuleService = container.resolve(BUCKYDROP_MODULE)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
 
-  const { data: variants } = await query.graph({
-    entity: "product_variant",
-    fields: ["id", "sku", "title"],
-    filters: { sku: { $like: `${SKU_PREFIX}%` } },
+  const { data } = await query.graph({
+    entity: "product",
+    fields: ["id", "handle", "variants.id", "variants.sku", "variants.title"],
+    filters: { handle: HANDLE },
   })
-
+  const product = data[0]
+  if (!product) {
+    console.log(`buckydrop-puma-speedcat-pele product ${HANDLE} not found; nothing mapped`)
+    return
+  }
+  const variants = (product.variants ?? []).filter(
+    (v): v is NonNullable<typeof v> => !!v && String(v.sku ?? "").startsWith(SKU_PREFIX)
+  )
   if (!variants.length) {
-    console.log(`buckydrop-puma-speedcat-pele no variants matching ${SKU_PREFIX}* found; nothing mapped`)
+    console.log(`buckydrop-puma-speedcat-pele no variants matching ${SKU_PREFIX}* found on ${HANDLE}; nothing mapped`)
     return
   }
 
