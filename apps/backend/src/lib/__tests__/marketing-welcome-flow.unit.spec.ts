@@ -6,10 +6,10 @@ describe("first-time welcome flow", () => {
   })
 
   it.each([
-    ["footwear", "Four MUSE pieces worth knowing about"],
-    ["outerwear", "Four MUSE pieces worth knowing about"],
-    ["restocks", "Four MUSE pieces worth knowing about"],
-    ["everything", "Four MUSE pieces worth knowing about"],
+    ["footwear", "Have a look at these four for summer"],
+    ["outerwear", "Have a look at these four for summer"],
+    ["restocks", "Have a look at these four for summer"],
+    ["everything", "Have a look at these four for summer"],
   ])("selects the %s discovery subject", (preference, subject) => expect(discoverySubject(preference)).toBe(subject))
 
 })
