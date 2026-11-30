@@ -98,6 +98,13 @@ export function buildShopOrderPayload(
     return { item: i, quantity, unitPrice, cost }
   })
   const cc = a.country_code.toUpperCase()
+  // Some supplier SKUs bundle several sizes into one listing and need a human remark
+  // to say which one was ordered (flagged on the variant map as "... - REMARK: ...").
+  // Surface those on the order-level remark, since that's what BuckyDrop operations
+  // staff read, not the per-line productAttribute.
+  const remarks = lines
+    .map(({ item: i }) => byVariant.get(i.variant_id!)!.supplier_attribute ?? "")
+    .filter((attr) => attr.includes("REMARK:"))
   return {
     partnerOrderNo: partnerOrderNoFor(order),
     partnerOrderNoName: `MUSE order #${order.display_id ?? order.id}`.slice(0, 64),
@@ -113,6 +120,7 @@ export function buildShopOrderPayload(
     postCode: a.postal_code ?? undefined,
     partnerSaleCurrency: order.currency_code.toUpperCase(),
     orderDeliveryLogistics: opts.logisticsServiceCode,
+    orderRemark: remarks.length ? remarks.join("; ").slice(0, 500) : undefined,
     productList: lines.map(({ item: i, quantity, unitPrice, cost }) => {
       const m = byVariant.get(i.variant_id!)!
       return {
