@@ -24,8 +24,9 @@ export type OrderForBuckyDrop = {
         title?: string | null
         product_title?: string | null
         variant_id?: string | null
-        quantity: number
-        unit_price: number | string
+        quantity?: unknown
+        detail?: { quantity?: unknown } | null
+        unit_price: unknown
         thumbnail?: string | null
       }[]
     | null
@@ -42,6 +43,17 @@ export type VariantMapRow = {
 }
 
 const COUNTRY_NAMES: Record<string, string> = { nz: "New Zealand", au: "Australia" }
+
+// Medusa money/quantity fields can arrive as numbers, strings or BigNumber-shaped objects.
+const toNumber = (v: unknown): number => {
+  if (v === null || v === undefined || v === "") return NaN
+  if (typeof v === "number") return v
+  if (typeof v === "object") {
+    const o = v as { numeric?: unknown; numeric_?: unknown; value?: unknown }
+    return toNumber(o.numeric ?? o.numeric_ ?? o.value ?? String(v))
+  }
+  return Number(v)
+}
 
 // partnerOrderNo: <=32 chars, unique per account. Duplicates are rejected, never merged.
 export const partnerOrderNoFor = (order: OrderForBuckyDrop) =>
@@ -68,6 +80,22 @@ export function buildShopOrderPayload(
       `Unmapped variants (no BuckyDrop SKU): ${missing.map((i) => i.variant_id ?? i.id).join(", ")}`
     )
   }
+  if (!items.length) {
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, `Order ${order.id} has no items`)
+  }
+  // Never send a purchase order without a real quantity and price: fail instead of guessing.
+  const lines = items.map((i) => {
+    const quantity = toNumber(i.detail?.quantity ?? i.quantity)
+    const unitPrice = toNumber(i.unit_price)
+    const cost = toNumber(byVariant.get(i.variant_id!)!.cost_cny.toString())
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, `Item ${i.id} has no valid quantity`)
+    }
+    if (!Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(cost) || cost <= 0) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, `Item ${i.id} has no valid price or supplier cost`)
+    }
+    return { item: i, quantity, unitPrice, cost }
+  })
   const cc = a.country_code.toUpperCase()
   return {
     partnerOrderNo: partnerOrderNoFor(order),
@@ -84,19 +112,19 @@ export function buildShopOrderPayload(
     postCode: a.postal_code ?? undefined,
     partnerSaleCurrency: order.currency_code.toUpperCase(),
     orderDeliveryLogistics: opts.logisticsServiceCode,
-    productList: items.map((i) => {
+    productList: lines.map(({ item: i, quantity, unitPrice, cost }) => {
       const m = byVariant.get(i.variant_id!)!
       return {
         productName: (i.product_title ?? i.title ?? "Item").slice(0, 500),
         productAttribute: m.supplier_attribute ?? undefined, // supplier's size/colour, NOT MUSE's
-        productCount: i.quantity,
+        productCount: quantity,
         productImage: i.thumbnail ?? undefined,
         skuCode: m.sku_code,
         spuCode: m.spu_code,
         platform: m.platform,
         productLink: m.product_link ?? undefined,
-        productPrice: Number(m.cost_cny.toString()), // CNY yuan; BuckyDrop does NOT convert
-        partnerSalePrice: Number(i.unit_price), // MUSE selling price, order currency, major units
+        productPrice: cost, // CNY yuan; BuckyDrop does NOT convert
+        partnerSalePrice: unitPrice, // MUSE selling price, order currency, major units
       }
     }),
   }

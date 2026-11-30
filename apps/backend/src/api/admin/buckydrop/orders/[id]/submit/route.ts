@@ -22,7 +22,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       "id", "display_id", "status", "email", "currency_code",
       "shipping_address.*",
       "items.id", "items.title", "items.product_title", "items.variant_id",
-      "items.quantity", "items.unit_price", "items.thumbnail",
+      "items.quantity", "items.detail.quantity", "items.unit_price", "items.thumbnail",
     ],
     filters: { id: orderId },
   })

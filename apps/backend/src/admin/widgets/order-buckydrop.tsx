@@ -24,6 +24,7 @@ type Preview = {
   contactPhone: string
   detailAddress: string
   city: string
+  province: string
   postCode?: string
   productList: PreviewItem[]
 }
@@ -95,7 +96,7 @@ const OrderBuckyDrop = ({ data: order }: DetailWidgetProps<HttpTypes.AdminOrder>
             </Text>
           ))}
           <Text size="small" leading="compact" className="text-ui-fg-subtle">
-            {[preview.contactName, preview.contactPhone, preview.detailAddress, preview.city, preview.postCode]
+            {[preview.contactName, preview.contactPhone, preview.detailAddress, preview.province, preview.city, preview.postCode]
               .filter(Boolean)
               .join(", ")}
           </Text>
