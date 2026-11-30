@@ -13,9 +13,12 @@ export const numberValue = (value: unknown) => {
 export const rate = (numerator: number, denominator: number) => denominator > 0 ? numerator / denominator : 0
 export const formatNZD = (amount: number) => new Intl.NumberFormat("en-NZ", { style: "currency", currency: "NZD" }).format(amount)
 
-export const aucklandDateKey = (value: Date | string) => new Intl.DateTimeFormat("en-CA", {
+// Reuse ICU formatters: constructing one per email makes large reports allocate
+// hundreds of MB and can terminate the production worker before it responds.
+const aucklandDayFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: MARKETING_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
-}).format(new Date(value))
+})
+export const aucklandDateKey = (value: Date | string) => aucklandDayFormatter.format(new Date(value))
 
 const timeZoneOffsetMs = (date: Date) => {
   const parts = new Intl.DateTimeFormat("en-US", {
