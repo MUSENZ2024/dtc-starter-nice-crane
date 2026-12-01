@@ -17,6 +17,7 @@
 .description { font-size: 16px; line-height: 1.5; margin: 0 0 24px; }
 .label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 7px; }
 .input { display: block; width: 100%; min-width: 0; height: 50px; border: 1px solid #85817b; background: white; padding: 0 14px; border-radius: 0; color: var(--muse-black); font-size: 16px; caret-color: var(--ribbon); }
+.input + .label { margin-top: 12px; }
 .input::placeholder { color: #68645f; opacity: 1; }
 .submit { width: 100%; min-height: 50px; margin-top: 14px; padding: 12px 16px; background: var(--ribbon); color: white; font-size: 16px; font-weight: 800; line-height: 1.25; text-transform: uppercase; transition: background 150ms; }
 .submit:hover { background: #790d1a; }

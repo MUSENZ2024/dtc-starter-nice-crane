@@ -13,6 +13,7 @@ import {
 
 export type SubscribeMarketingProfileInput = {
   email: string
+  first_name?: string
   preference: MarketingPreference
   source: MarketingSource
   consent_version: string
@@ -52,6 +53,7 @@ export const subscribeMarketingProfileStep = createStep(
       const wasUnsubscribed = existing.status === "unsubscribed"
       const preferenceChanged = existing.primary_preference !== input.preference
       const previous = {
+        first_name: existing.first_name,
         status: existing.status,
         primary_preference: existing.primary_preference,
         source_latest: existing.source_latest,
@@ -60,6 +62,7 @@ export const subscribeMarketingProfileStep = createStep(
       }
       await service.updateMarketingSubscribers({
         id: existing.id,
+        first_name: input.first_name?.trim() || existing.first_name,
         status: "subscribed",
         primary_preference: input.preference,
         source_latest: input.source,
@@ -116,6 +119,7 @@ export const subscribeMarketingProfileStep = createStep(
 
     const subscriber = await service.createMarketingSubscribers({
       email: input.email.trim(),
+      first_name: input.first_name?.trim() || null,
       email_normalized: emailNormalized,
       status: "subscribed",
       customer_type: "unknown",

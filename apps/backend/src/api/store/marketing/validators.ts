@@ -8,6 +8,7 @@ import { MARKETING_CONSENT_VERSION } from "../../../lib/marketing-consent"
 
 export const PostStoreMarketingSubscribeSchema = z.object({
   email: z.string().trim().email().max(320),
+  first_name: z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001f\u007f]+$/, "Enter a valid first name").optional(),
   preference: z.enum(MARKETING_PREFERENCES).default("everything"),
   source: z.enum(MARKETING_SOURCES),
   consent_version: z.literal(MARKETING_CONSENT_VERSION),

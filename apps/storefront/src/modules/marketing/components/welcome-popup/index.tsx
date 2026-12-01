@@ -28,6 +28,7 @@ export default function WelcomePopup() {
   const [isPreview, setIsPreview] = useState(false)
   const [alreadySubscribed, setAlreadySubscribed] = useState(false)
   const preference: MarketingPreference = "everything"
+  const [firstName, setFirstName] = useState("")
   const [email, setEmail] = useState("")
   const [submitState, setSubmitState] = useState<"idle" | "loading" | "error">("idle")
   const triggerArmed = useRef(false)
@@ -132,6 +133,7 @@ export default function WelcomePopup() {
     try {
       const response = await subscribeToMarketing({
         email,
+        firstName: firstName.trim(),
         preference,
         source: marketingSource,
         countryCode: params.countryCode || "nz",
@@ -185,6 +187,8 @@ export default function WelcomePopup() {
                   </DialogTitle>
                   <p className={styles.tagline}>A little something for your next pair.</p>
                   <p className={styles.description}>Join the MUSE list for a one-time $20 welcome code when you spend $150 or more.</p>
+                  <label htmlFor="welcome-marketing-first-name" className={styles.label}>First name</label>
+                  <input id="welcome-marketing-first-name" name="given-name" type="text" autoComplete="given-name" required maxLength={80} pattern={".*\\S.*"} value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Your first name" className={styles.input} />
                   <label htmlFor="welcome-marketing-email" className={styles.label}>Email address</label>
                   <input id="welcome-marketing-email" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className={styles.input} aria-describedby="welcome-marketing-consent" />
                   <button type="submit" disabled={submitState === "loading"} className={styles.submit}>

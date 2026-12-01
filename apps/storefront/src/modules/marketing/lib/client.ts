@@ -18,6 +18,7 @@ export const getMarketingSessionId = () => {
 
 export const subscribeToMarketing = (input: {
   email: string
+  firstName?: string
   preference: MarketingPreference
   source: MarketingSource
   countryCode: string
@@ -26,6 +27,7 @@ export const subscribeToMarketing = (input: {
     method: "POST",
     body: {
       email: input.email,
+      first_name: input.firstName?.trim() || undefined,
       preference: input.preference,
       source: input.source,
       consent_version: MARKETING_CONSENT_VERSION,
