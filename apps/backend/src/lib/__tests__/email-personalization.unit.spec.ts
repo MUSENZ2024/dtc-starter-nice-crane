@@ -8,6 +8,10 @@ describe("recipient first names", () => {
     expect(personalizeEmail({subject:"Hello",text:"Kia ora Sarah,"},"Aroha")).toEqual({subject:"Hello",text:"Kia ora Sarah,"})
     expect(personalizeEmail({subject:"Hello",text:"Kia ora there,"},"Aroha")).toEqual({subject:"Hello",text:"Kia ora Aroha,"})
   })
+  it("maps transactional greetings rendered by React Email", () => {
+    expect(personalizeEmail({subject:"Order update",html:"<p>Thanks <!-- -->there<!-- -->, your order is ready.</p>"},"Māia").html).toBe("<p>Thanks Māia, your order is ready.</p>")
+    expect(personalizeEmail({subject:"Order update",text:"Thanks there — your order has shipped."},"Māia").text).toBe("Thanks Māia — your order has shipped.")
+  })
   it("uses a readable fallback and supports future campaign merge fields", () => {
     expect(personalizeEmail({subject:"Hello {{first_name}}",text:"Kia ora {{firstName}},"})).toEqual({subject:"Hello there",text:"Kia ora there,"})
   })
