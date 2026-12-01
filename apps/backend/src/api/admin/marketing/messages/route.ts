@@ -1,3 +1,4 @@
+import { emailReportingMetrics } from "../../../../lib/email-reporting-metrics"
 import { AuthenticatedMedusaRequest,MedusaResponse } from "@medusajs/framework/http"
 import { MARKETING_MODULE } from "../../../../modules/marketing"
 import MarketingModuleService from "../../../../modules/marketing/service"
@@ -27,7 +28,15 @@ export async function GET(req:AuthenticatedMedusaRequest,res:MedusaResponse){
   const [[,sent],[,failed]]=await Promise.all([notifications.listAndCountNotifications({...base,status:"success"},{take:1}),notifications.listAndCountNotifications({...base,status:"failure"},{take:1})])
   summary={sent,failed,delivery_rate:null,open_rate:null,click_rate:null,scope:"All email notification records in the selected date range. Provider rates are unavailable while historical tracking coverage is incomplete."}
  }
+ // Aggregate tracked metrics over the selected filter, not just the visible page.
+ const [aggregateMessages,trackedCount]=await service.listAndCountEmailMessages(messageFilters,{take:100000})
+ const aggregateInteractions=aggregateMessages.length?await service.listEmailInteractions({message_id:aggregateMessages.map(m=>m.id)},{take:100000}):[]
+ const trackedSummary=emailReportingMetrics(aggregateMessages,aggregateInteractions)
+ const aggregateComplete=trackedCount<=100000 && aggregateInteractions.length<100000
+ const trackedOnly=Boolean(category||["delivered","bounced","complained","sending"].includes(requestedStatus))
+ if(trackedOnly)summary={...trackedSummary,scope:"Tracked production emails matching the selected filters. Tests excluded."}
+ else if(summary && aggregateComplete && trackedCount===count)summary={...summary,...trackedSummary,scope:"Tracked production emails matching the selected filters. Tests excluded."}
  const interactions=messages.length?await service.listEmailInteractions({message_id:messages.map(m=>m.id)},{take:100000,order:{occurred_at:"ASC"}}):[]
  res.setHeader("Cache-Control","no-store")
- res.json({events:rows.map(row=>{const message=messages.find(m=>m.id===row.id||m.provider_id===row.notification_id);const mine=message?interactions.filter(i=>i.message_id===message.id):[];return {...row,first_clicked_at:mine.find(i=>i.kind==="click")?.occurred_at||null,total_opens:message?mine.filter(i=>i.kind==="open").length:null,total_clicks:message?mine.filter(i=>i.kind==="click").length:null}}),count,limit,offset,summary,source:"unified_history",retrieved_at:new Date().toISOString(),coverage:"Central Medusa email history enriched with the tracking ledger. Legacy subjects, categories and engagement may not have been retained. Category and provider-status filters select tracked messages only."})
+ res.json({events:rows.map(row=>{const message=messages.find(m=>m.id===row.id||m.provider_id===row.notification_id);const mine=message?interactions.filter(i=>i.message_id===message.id):[];return {...row,first_clicked_at:mine.find(i=>i.kind==="click")?.occurred_at||null,total_opens:message?mine.filter(i=>i.kind==="open").length:null,total_clicks:message?mine.filter(i=>i.kind==="click").length:null}}),count,limit,offset,summary,tracked_summary:{...trackedSummary,tracked_messages:trackedCount,truncated:!aggregateComplete,scope:"Tracked production emails matching filters; excludes legacy sends and tests."},source:"unified_history",retrieved_at:new Date().toISOString(),coverage:"Central Medusa email history enriched with the tracking ledger. Legacy subjects, categories and engagement may not have been retained. Category and provider-status filters select tracked messages only."})
 }

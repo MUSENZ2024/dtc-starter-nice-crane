@@ -14,4 +14,18 @@ describe("detailed campaign reporting",()=>{
   const report=buildCampaignDetailReport({campaign,messages:[],interactions:[],recipients,events:[{id:"e1",subscriber_id:"s1",status:"sent",first_clicked_at:"2026-11-29T22:10:00Z"}],attributions:[{order_id:"o1",campaign_id:"another",amount:999}],legacy:true})
   expect(report.summary.total_clicks).toBeNull();expect(report.summary.clicked).toBe(1);expect(report.summary.orders).toBe(0);expect(report.links).toEqual([])
  })
+ test("uses sent denominator while delivery evidence is partial",()=>{
+  const report=buildCampaignDetailReport({campaign,messages:[{...messages[0],delivered_at:"2026-11-29T22:01:00Z"},messages[1]],recipients,events:[],attributions:[],interactions:[event("m1","open"),event("m2","open")]})
+  expect(report.summary.open_rate).toBe(1);expect(report.summary.delivery_complete).toBe(false)
+ })
+ test("keeps currencies separate and exposes recipient event history",()=>{
+  const attributions=[{order_id:"nz",campaign_id:"c1",subscriber_id:"s1",amount:120,currency_code:"nzd",event_type:"last_click",occurred_at:"2026-11-29T23:00:00Z"},{order_id:"au",campaign_id:"c1",subscriber_id:"s1",amount:150,currency_code:"aud",event_type:"last_click",occurred_at:"2026-11-29T23:00:00Z"}]
+  const report=buildCampaignDetailReport({campaign,messages,recipients,events:[],attributions,interactions:[event("m1","click","https://musenz.com/store")]})
+  expect(report.summary.revenue).toBe(120);expect(report.recipients[0].revenue).toBe(120);expect(report.summary.revenue_per_recipient).toBe(60);expect(report.revenue_by_currency).toHaveLength(2);expect(report.recipients[0].activity[0].kind).toBe("click")
+ })
+ test("does not infer legacy delivery from engagement",()=>{
+  const report=buildCampaignDetailReport({campaign,messages:[],recipients,events:[{id:"e",status:"clicked",first_clicked_at:"2026-11-29T22:10:00Z"}],attributions:[],interactions:[],legacy:true})
+  expect(report.summary.delivered).toBe(0);expect(report.summary.click_rate).toBe(1)
+ })
+
 })

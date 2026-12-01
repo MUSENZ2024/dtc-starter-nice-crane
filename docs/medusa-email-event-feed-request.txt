@@ -1,0 +1,12 @@
+We use Medusa Emails on Medusa Cloud and want to retain delivery, permanent-bounce and complaint events in our own authenticated marketing reporting dashboard while keeping Medusa Emails as our sender.
+
+Cloud currently shows our emails and delivery/open/click history. The public Cloud webhook reference and mcloud CLI do not list an email-event integration.
+
+Please confirm:
+1. Is there a supported API, webhook, or log-drain event stream for Medusa Emails delivery, permanent bounce and complaint events?
+2. What are its endpoint/event names, auth/signature-verification requirements, permissions, retention limits, pagination and retry behavior?
+3. How does the Cloud email id (email_...) correlate to the notification id returned by the backend Notification Module? Is there a supported metadata/correlation field?
+4. Are occurrence timestamps, permanent-vs-transient bounce classification, unique event ids, open/click destinations and client/country metadata available?
+5. Can an existing Cloud sender enable this feed without switching providers or changing domain authentication?
+
+We already have an authenticated, replay-safe normalized event receiver, but need the supported upstream contract before connecting it. Please do not treat Cloud deployment/environment webhook events as email events.

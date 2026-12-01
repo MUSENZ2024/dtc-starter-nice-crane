@@ -3,7 +3,7 @@ import { marketingRead, clearMarketingReadCache, type MarketingRead } from "../.
 import { EMAIL_FLOW_CATALOG, classifyEmailArea } from "../../../../lib/email-flow-catalog"
 import { NextRequest, NextResponse } from "next/server"
 import { timingSafeEqual } from "node:crypto"
-const reads=/^(dashboard|welcome-templates|activity(?:\/[\w-]+)?|flow-catalog|messages|control|campaigns|segments|automations|email-activity|subscribers|subscribers\/export|recovery(?:\/[\w-]+(?:\/emails\/[\w-]+\/preview)?)?|campaigns\/[\w-]+(?:\/(preview|audience-preview|report))?)$/
+const reads=/^(reporting-health|campaign-comparison|dashboard|welcome-templates|activity(?:\/[\w-]+)?|flow-catalog|messages|control|campaigns|segments|automations|email-activity|subscribers|subscribers\/export|recovery(?:\/[\w-]+(?:\/emails\/[\w-]+\/preview)?)?|campaigns\/[\w-]+(?:\/(preview|audience-preview|report))?)$/
 const writes=/^(control|recovery-config|recovery\/[\w-]+\/manage|automations\/[\w-]+|campaigns|campaigns\/[\w-]+(?:\/(schedule|test-send|manage))?)$/
 const safeHeaders={"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:safeHeaders})
@@ -47,6 +47,7 @@ async function proxy(request:NextRequest,context:{params:Promise<{path:string[]}
    return json({events,count:data.count,limit,offset,summary:null,source:"notification_history",coverage:"All email-channel notification records from Medusa. Sent means notification accepted, not provider delivery. Legacy categories are inferred; open/click and delivery evidence is unavailable here.",retrieved_at:new Date(notifications.retrievedAt).toISOString(),stale:notifications.stale||false,filter_coverage:"Recipient search only; category, date and status filters apply to the loaded page on this older server."})
   }
   if(/^activity\/[\w-]+$/.test(path)){
+   const tracked=await read("/admin/marketing/message-detail/"+path.split("/")[1]);if(tracked.status===200)return json(parsed(tracked));if(tracked.status!==404)return json({message:"Tracked email detail could not be loaded."},tracked.status)
    const result=await read("/admin/notifications/"+path.split("/")[1]+"?fields=id,to,template,status,content,created_at")
    if(result.status!==200)return json({message:"Email detail could not be retrieved."},result.status)
    const n=parsed(result).notification;return json({id:n.id,to:n.to,subject:n.content?.subject||n.data?.subject||n.template,status:n.status,created_at:n.created_at,html:n.content?.html||n.data?.html||null,text:n.content?.text||n.data?.text||null})
