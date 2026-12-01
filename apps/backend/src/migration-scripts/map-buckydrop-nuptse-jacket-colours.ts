@@ -7,8 +7,11 @@ import type BuckyDropModuleService from "../modules/buckydrop/service"
 // Each of the 13 "nuptse-jacket-*" colour-page products carries the full
 // Colour x Size variant matrix, so the SKU map is keyed by variant title
 // ("<colour> / <size>"), not by product handle. SKU codes come from
-// BuckyDrop Product Detail Query. The supplier has no XXS; those variants
-// are deliberately not mapped. Runs once during db:migrate.
+// BuckyDrop Product Detail Query. MUSE sizes run one size UP from the Asia
+// supplier size (MUSE XS = supplier S, MUSE S = supplier M, ...), see
+// MUSE_TO_SUPPLIER_SIZE. MUSE XXL has no supplier equivalent (no XXXL), so it
+// is deliberately not mapped. Runs on every deploy via predeploy and upserts
+// by variant_id, so existing rows are corrected in place.
 // NOTE: "Navy blue" -> supplier "Dark blue" and "Baby Blue" -> supplier
 // "Azure" are inferred matches (no literal "navy blue"/"sky blue" SKU
 // exists on this offer) - confirm before relying on these for orders.
@@ -31,6 +34,11 @@ const COLOUR_SKUS: Record<string, Record<string, string>> = {
   Grey: { XS: "6102054473708", S: "6102054473709", M: "6102054473710", L: "6102054473711", XL: "6102054473712", XXL: "6102054473713" },
   "Baby Blue": { XS: "6102054473726", S: "6102054473727", M: "6102054473728", L: "6102054473729", XL: "6102054473730", XXL: "6102054473731" },
   "Cream & White": { XS: "6266188430237", S: "6266188430240", M: "6266188430243", L: "6266188430246", XL: "6266188430249", XXL: "6266188430252" },
+}
+
+// MUSE is always one size up from the supplier: MUSE XS -> supplier S, etc.
+const MUSE_TO_SUPPLIER_SIZE: Record<string, string> = {
+  XXS: "XS", XS: "S", S: "M", M: "L", L: "XL", XL: "XXL",
 }
 
 // Supplier colour name sent as supplierAttribute, matched to the store colour above.
@@ -71,7 +79,8 @@ export default async function ({ container }: ExecArgs) {
     for (const variant of product.variants ?? []) {
       if (!variant) continue
       const [colour, size] = String(variant.title).split(" / ").map((s) => s.trim())
-      const sku = COLOUR_SKUS[colour]?.[size]
+      const supplierSize = MUSE_TO_SUPPLIER_SIZE[size]
+      const sku = supplierSize ? COLOUR_SKUS[colour]?.[supplierSize] : undefined
       if (!sku) {
         skipped++
         continue
@@ -82,7 +91,7 @@ export default async function ({ container }: ExecArgs) {
         spu_code: SPU_CODE,
         sku_code: sku,
         product_link: PRODUCT_LINK,
-        supplier_attribute: `${SUPPLIER_COLOUR_NAME[colour]} / ${size}`,
+        supplier_attribute: `${SUPPLIER_COLOUR_NAME[colour]} / ${supplierSize}`,
         cost_cny: COST_CNY,
         active: true,
       }
@@ -92,5 +101,5 @@ export default async function ({ container }: ExecArgs) {
       count++
     }
   }
-  console.log(`buckydrop-nuptse-jacket-colours mapped ${count} variants across ${products.length} products (${skipped} skipped, e.g. XXS)`)
+  console.log(`buckydrop-nuptse-jacket-colours mapped ${count} variants across ${products.length} products (${skipped} skipped, e.g. XXL)`)
 }
