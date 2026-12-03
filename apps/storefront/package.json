@@ -13,7 +13,7 @@
     "start": "next start -p 8000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm typecheck",
+    "test": "pnpm typecheck && node --test ../../scripts/test-product-search.cjs",
     "analyze": "ANALYZE=true next build"
   },
   "dependencies": {

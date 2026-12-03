@@ -1,7 +1,9 @@
 import { createInstantSearchAdapter } from "@medusajs/instantsearch-adapter"
 import { sdk } from "./config"
+import { buildProductSearchRequest } from "./search"
 
-export const PRODUCT_SEARCH_INDEX = "product"
+import { PRODUCT_SEARCH_INDEX } from "./search"
+export { PRODUCT_SEARCH_INDEX } from "./search"
 
 export const { searchClient } = createInstantSearchAdapter({
   // The adapter intentionally exposes the small SDK fetch surface it needs;
@@ -15,9 +17,6 @@ export const { searchClient } = createInstantSearchAdapter({
     },
   },
   additionalSearchParameters: {
-    search_options: {
-      match_strategy: "last",
-      typo_tolerance: true,
-    },
+    search_options: buildProductSearchRequest("", 12, 0).search_options,
   },
 })
