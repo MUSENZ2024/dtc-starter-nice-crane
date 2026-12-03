@@ -9,6 +9,7 @@ import { ProductFilterParams, SortOptions } from "./products.types"
 import { getAuthHeaders } from "./cookies"
 import { PRODUCT_CANDIDATE_FIELDS, PRODUCT_LIST_FIELDS } from "./product-fields"
 import { getRegion, retrieveRegion } from "./regions"
+import { normalizeProductQuery, searchAllProductIds, searchProductIndex } from "@lib/search"
 
 const DEFAULT_PRODUCT_REVALIDATE_SECONDS = 60
 const SHIPPING_PROTECTION_HANDLE = "shipping-protection"
@@ -640,7 +641,7 @@ export async function listProductsFiltered({
     colourTagFilterApplied,
     priceMin,
     priceMax,
-    sortBy = "created_at",
+    sortBy = q?.trim() ? "relevance" : "created_at",
     page = 1,
     limit = 12,
     revalidateSeconds = DEFAULT_PRODUCT_REVALIDATE_SECONDS,
@@ -650,7 +651,6 @@ export async function listProductsFiltered({
   const queryParams = {
     ...(category_id?.length ? { category_id } : {}),
     ...(collection_id?.length ? { collection_id } : {}),
-    ...(q ? { q } : {}),
   } as HttpTypes.FindParams & HttpTypes.StoreProductListParams
 
   const tagFilterIds = tag_filter_groups?.flat() ?? tag_id ?? []
@@ -668,6 +668,14 @@ export async function listProductsFiltered({
     : undefined
   if (directTagId) {
     queryParams.tag_id = [directTagId]
+  }
+
+  const searchQuery = normalizeProductQuery(q ?? "")
+  const searchFilters = {
+    categoryIds: category_id,
+    collectionIds: collection_id,
+    tagGroups,
+    colourTagIds: colour_tag_id,
   }
 
   const needsClientFiltering = Boolean(
@@ -691,7 +699,22 @@ export async function listProductsFiltered({
       ].includes(sortBy)
   )
 
-  if (!needsClientFiltering) {
+  if (searchQuery && sortBy === "relevance" && !stock && !sizes?.length && !colours?.length &&
+      priceMin === undefined && priceMax === undefined && !prioritizeAvailable) {
+    const search = await searchProductIndex(searchQuery, limit, (Math.max(page, 1) - 1) * limit, searchFilters)
+    const ids = search.hits.map(hit => hit.id)
+    const products = ids.length ? (await listProducts({
+      countryCode, queryParams: { id: ids, limit: ids.length }, revalidateSeconds,
+    })).response.products : []
+    const byId = new Map(products.map(product => [product.id, product]))
+    const hasMore = page * limit < search.metadata.count
+    return {
+      products: ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : []),
+      total: search.metadata.count, hasMore, nextPage: hasMore ? page + 1 : null,
+    }
+  }
+
+  if (!searchQuery && !needsClientFiltering) {
     if (sortBy === "price_asc" || sortBy === "price_desc" || sortBy === "random") {
       const { response, nextPage } = await listProductsWithSort({
         page,
@@ -731,7 +754,23 @@ export async function listProductsFiltered({
     }
   }
 
-  let productsForFiltering = productTagIdsToFetch.length
+  // Search facets and price sorting inspect ALL matches before pagination.
+  // Hydration reads live region prices/stock; neither is inferred from the index.
+  let searchProducts: HttpTypes.StoreProduct[] | undefined
+  if (searchQuery) {
+    const ids = await searchAllProductIds(searchQuery, searchFilters)
+    const hydrated: HttpTypes.StoreProduct[] = []
+    for (let offset = 0; offset < ids.length; offset += 36) {
+      const groups = await Promise.all([0, 12, 24].filter(start => offset + start < ids.length).map(async start => {
+        const batchIds = ids.slice(offset + start, offset + start + 12)
+        return (await listProducts({ countryCode, revalidateSeconds, queryParams: { id: batchIds, fields: PRODUCT_CANDIDATE_FIELDS, limit: batchIds.length } })).response.products
+      }))
+      hydrated.push(...groups.flat())
+    }
+    const byId = new Map(hydrated.map(product => [product.id, product]))
+    searchProducts = ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
+  }
+  let productsForFiltering = searchProducts ?? (productTagIdsToFetch.length
     ? mergeProductsById(
         await Promise.all(
           productTagIdsToFetch.map(async (productTagId) => {
@@ -763,9 +802,9 @@ export async function listProductsFiltered({
           countryCode,
           revalidateSeconds,
         })
-      ).response.products
+      ).response.products)
 
-  if (sortBy === "ships_soonest" && nz_stock_collection_id) {
+  if (!searchQuery && sortBy === "ships_soonest" && nz_stock_collection_id) {
     const { response } = await listProducts({
       pageParam: 1,
       queryParams: {
@@ -823,7 +862,7 @@ export async function listProductsFiltered({
   if (sizes?.length) {
     filtered = filtered.filter((product) =>
       product.variants?.some((variant) =>
-        selectedSizeMatchesProductVariant(
+        (!variant.manage_inventory || variant.allow_backorder || (variant.inventory_quantity ?? 0) > 0) && selectedSizeMatchesProductVariant(
           product,
           sizes,
           getVariantOptionValue(variant, "Size")
@@ -860,6 +899,8 @@ export async function listProductsFiltered({
       return aRank - bRank
     })
   }
+
+  if (searchQuery && sortBy !== "relevance") filtered = sortProducts(filtered, sortBy)
 
   if (prioritizeAvailable) {
     filtered.sort(

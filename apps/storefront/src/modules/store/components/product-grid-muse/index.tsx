@@ -121,7 +121,11 @@ export default async function ProductGridMuse({
     : await listProductsFiltered({
         countryCode,
         filters,
-      }).catch(() => ({ products: [], total: 0, hasMore: false }))
+      }).then(result => ({ ...result, error: false })).catch((error) => {
+        console.error("[catalogue] Unable to load products", error instanceof Error ? error.message : "Unknown error")
+        return { products: [], total: 0, hasMore: false, error: true }
+      })
+  const loadFailed = "error" in result && result.error
   const totalPages = Math.ceil(result.total / limit)
   const isOutOfRange =
     invalidPageParam || (result.total > 0 && page > Math.max(1, totalPages))
@@ -138,6 +142,14 @@ export default async function ProductGridMuse({
   const recoveryHref = `/${basePath}${
     recoveryParams.size ? `?${recoveryParams.toString()}` : ""
   }`
+
+  if (loadFailed) return (
+    <div className="px-6 py-16 text-center" role="alert">
+      <h2 className="text-[20px] font-black">{filters.q ? "Search couldn’t load" : "Products couldn’t load"}</h2>
+      <p className="mt-3 text-[14px] text-muse-text-muted">Please try again. Your search and filters have been kept.</p>
+      <a href={recoveryHref} className="mt-5 inline-flex min-h-11 items-center px-4 font-bold underline underline-offset-4">Try again</a>
+    </div>
+  )
 
   if (isOutOfRange) {
     return (
@@ -191,9 +203,10 @@ export default async function ProductGridMuse({
       {result.products.length === 0 ? (
         <div className="rounded-[22px] bg-muse-cream-warm px-6 py-24 text-center">
           <p className="mb-2 text-[17px] font-black tracking-tight">
-            {emptyTitle}
+            {filters.q ? `No matches for “${filters.q.slice(0, 200)}”` : emptyTitle}
           </p>
-          <p className="text-[14px] text-muse-text-muted">{emptyDescription}</p>
+          <p className="text-[14px] text-muse-text-muted">{filters.q ? "Try a brand, model or product type, or remove a filter to see more styles." : emptyDescription}</p>
+          {filters.q && <LocalizedClientLink href="/store" className="mt-4 inline-flex min-h-11 items-center px-4 font-bold underline underline-offset-4">Browse all styles</LocalizedClientLink>}
         </div>
       ) : (
         <div

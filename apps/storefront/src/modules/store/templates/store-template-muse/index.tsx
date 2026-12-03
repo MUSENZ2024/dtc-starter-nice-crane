@@ -352,7 +352,7 @@ export default function StoreTemplateMuse({
   const filters: ProductFilterParams = {
     revalidateSeconds: isClearance ? 0 : undefined,
     prioritizeAvailable: isClearance,
-    sortBy: (searchParams.sortBy as SortOptions) ?? "random",
+    sortBy: (searchParams.sortBy as SortOptions) ?? (searchParams.q?.trim() ? "relevance" : "random"),
     page: parsedPage,
     limit: searchParams.grid === "dense" ? 20 : 12,
     q: searchParams.q,
@@ -427,7 +427,7 @@ export default function StoreTemplateMuse({
         ) : (
           <>
             <h1 className="text-[clamp(36px,5vw,56px)] font-black leading-none tracking-[-0.04em]">
-              Shop All
+              {searchParams.q?.trim() ? `Search results for “${searchParams.q.trim().slice(0, 200)}”` : "Shop All"}
             </h1>
             <p className="mt-3 max-w-[590px] text-[15px] leading-[1.65] text-muse-text-muted">
               Retro footwear and outerwear, curated for NZ. Filter by NZ Stock

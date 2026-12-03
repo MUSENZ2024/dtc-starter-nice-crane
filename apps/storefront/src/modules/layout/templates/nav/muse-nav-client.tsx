@@ -11,11 +11,11 @@ import {
   type TouchEvent,
 } from "react"
 import { createPortal } from "react-dom"
-import { InstantSearch, useHits, useInstantSearch, useSearchBox } from "react-instantsearch"
+import { getSearchProductPreviews } from "@lib/data/search-preview"
+import { normalizeProductQuery, searchProductIndex } from "@lib/search"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useParams, useRouter } from "next/navigation"
-import { PRODUCT_SEARCH_INDEX, searchClient } from "@lib/search-client"
 
 type Props = {
   categoryLinks: { label: string; href: string }[]
@@ -205,7 +205,7 @@ export default function MuseNavClient({ categoryLinks, productLinks }: Props) {
     searchResults.collections.length + searchResults.help.length > 0 ||
     query.trim().length >= 2
   const searchStatus = query.trim().length >= 2
-    ? `Searching products for ${query.trim()}`
+    ? `Search suggestions for ${query.trim()}`
     : "Search suggestions ready"
 
   const restoreFocus = useCallback((target: HTMLElement | null) => {
@@ -634,6 +634,7 @@ export default function MuseNavClient({ categoryLinks, productLinks }: Props) {
                   <input
                     id="search-input"
                     type="search"
+                    maxLength={200}
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={(event) => {
@@ -666,13 +667,11 @@ export default function MuseNavClient({ categoryLinks, productLinks }: Props) {
 
                 <div className="max-h-[calc(75vh-76px)] overflow-y-auto py-4 small:max-h-[336px]">
                   {hasExactResults ? (
-                    <InstantSearch
-                      indexName={PRODUCT_SEARCH_INDEX}
-                      searchClient={searchClient as never}
-                    >
-                      <div className="grid gap-5 large:grid-cols-[1.1fr_0.9fr_0.9fr]">
+                    <div>
+                      <div className="grid min-w-0 grid-cols-1 gap-5 medium:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]">
                         <SuggestionGroup title="Products">
                           <MedusaProductHits
+                            enabled={searchOpen}
                             query={query}
                             countryCode={countryCode}
                             fallbackProducts={productLinks.slice(0, 4)}
@@ -710,7 +709,7 @@ export default function MuseNavClient({ categoryLinks, productLinks }: Props) {
                           )}
                         </SuggestionGroup>
                       </div>
-                    </InstantSearch>
+                    </div>
                   ) : (
                     <div className="rounded-[14px] border border-white/[0.08] bg-white/[0.04] p-5">
                       <p className="text-[20px] font-black">No exact match</p>
@@ -769,7 +768,7 @@ function SuggestionGroup({
   children: ReactNode
 }) {
   return (
-    <section>
+    <section className="min-w-0">
       <h3 className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-white/70">
         {title}
       </h3>
@@ -779,85 +778,92 @@ function SuggestionGroup({
 }
 
 function MedusaProductHits({
-  query,
-  countryCode,
-  fallbackProducts,
-  onClick,
+  query, countryCode, fallbackProducts, onClick, enabled,
 }: {
   query: string
   countryCode?: string | string[]
   fallbackProducts: SearchProductLink[]
   onClick: () => void
+  enabled: boolean
 }) {
-  const { refine } = useSearchBox()
-  const { hits } = useHits<{
-    objectID: string
-    id: string
-    title: string
-    handle: string
-    thumbnail?: string | null
-  }>()
-  const { status } = useInstantSearch({ catchError: true })
-  const [settledQuery, setSettledQuery] = useState("")
-  const trimmedQuery = query.trim()
+  type Preview = { products: { id: string; title: string; href: string; image?: string; price?: string; soldOut: boolean }[]; brands: string[]; count: number; error: boolean; pricing?: boolean }
+  const [result, setResult] = useState<{ query: string; data: Preview } | null>(null)
+  const [retry, setRetry] = useState(0)
+  const trimmedQuery = normalizeProductQuery(query)
+  const country = typeof countryCode === "string" ? countryCode : countryCode?.[0] ?? "nz"
 
   useEffect(() => {
+    if (!enabled || trimmedQuery.length < 2) return
+    let current = true
     const timeout = window.setTimeout(() => {
-      const nextQuery = trimmedQuery.length >= 2 ? trimmedQuery : ""
-      setSettledQuery(nextQuery)
-      refine(nextQuery)
+      searchProductIndex(trimmedQuery, 5).then(async search => {
+        if (!current) return
+        const data: Preview = {
+          count: search.metadata.count, error: false, pricing: true,
+          brands: Array.from(new Set(search.hits.map(hit => hit.document.brand).filter((brand): brand is string => Boolean(brand)))).slice(0, 4),
+          products: search.hits.map(hit => ({ id: hit.id, title: hit.document.title, href: `/products/${hit.document.handle}`, image: hit.document.thumbnail, soldOut: false })),
+        }
+        setResult({ query: trimmedQuery, data })
+        try {
+          const products = await getSearchProductPreviews(data.products.map(product => product.id), country)
+          if (current) setResult({ query: trimmedQuery, data: { ...data, products, pricing: false } })
+        } catch {
+          // Product links remain useful when the separate live pricing request fails.
+          if (current) setResult({ query: trimmedQuery, data: { ...data, pricing: false } })
+        }
+      }).catch(() => {
+        if (current) setResult({ query: trimmedQuery, data: { products: [], brands: [], count: 0, error: true } })
+      })
     }, 250)
-
-    return () => window.clearTimeout(timeout)
-  }, [refine, trimmedQuery])
+    return () => { current = false; window.clearTimeout(timeout) }
+  }, [trimmedQuery, country, enabled, retry])
 
   if (trimmedQuery.length < 2) {
-    return fallbackProducts.map((product) => (
-      <a
-        key={product.href}
-        href={localizeHref(product.href, countryCode)}
-        className="flex items-center gap-3 rounded-[10px] px-2 py-2 transition hover:bg-white/[0.06]"
-        onClick={onClick}
-      >
+    return fallbackProducts.map(product => (
+      <a key={product.href} href={localizeHref(product.href, countryCode)}
+        className="flex items-center gap-3 rounded-[10px] px-2 py-2 transition hover:bg-white/[0.06]" onClick={onClick}>
         <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-[8px] bg-white/[0.06]">
           {product.image ? <img src={product.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : null}
         </span>
-        <span className="min-w-0">
-          <span className="block truncate text-[13px] font-bold">{product.title}</span>
-          <span className="mt-0.5 block text-[11px] text-white/70">View product</span>
-        </span>
+        <span className="min-w-0"><span className="block truncate text-[13px] font-bold">{product.title}</span>
+          <span className="mt-0.5 block text-[11px] text-white/70">View product</span></span>
       </a>
     ))
   }
-
-  if (settledQuery !== trimmedQuery || status === "loading" || status === "stalled") {
-    return <EmptyGroupText text="Searching products..." />
-  }
-
-  if (status === "error") {
-    return <EmptyGroupText text="Product search is temporarily unavailable." />
-  }
-
-  if (!hits.length) {
-    return <EmptyGroupText text="No products found. Try another search." />
-  }
-
-  return hits.slice(0, 5).map((hit) => (
-    <a
-      key={hit.id || hit.objectID}
-      href={localizeHref(`/products/${hit.handle}`, countryCode)}
-      className="flex items-center gap-3 rounded-[10px] px-2 py-2 transition hover:bg-white/[0.06]"
-      onClick={onClick}
-    >
-      <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-[8px] bg-white/[0.06]">
-        {hit.thumbnail ? <img src={hit.thumbnail} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : null}
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[13px] font-bold">{hit.title}</span>
-        <span className="mt-0.5 block text-[11px] text-white/70">View product</span>
-      </span>
-    </a>
-  ))
+  if (!result || result.query !== trimmedQuery) return <div role="status"><EmptyGroupText text="Searching products..." /></div>
+  if (result.data.error) return (
+    <div role="status">
+      <EmptyGroupText text="Search couldn’t load. Please try again." />
+      <button type="button" onClick={() => { setResult(null); setRetry(value => value + 1) }}
+        className="min-h-11 px-2 text-[13px] font-bold text-[#C8D050] underline underline-offset-4">Try again</button>
+    </div>
+  )
+  if (!result.data.products.length) return <div role="status"><EmptyGroupText text="No matching products. Try a brand, model or product type, or browse the collections." /></div>
+  return (
+    <div>
+      <p role="status" className="mb-2 px-2 text-[12px] text-white/70">{result.data.count} matching {result.data.count === 1 ? "style" : "styles"}</p>
+      {result.data.products.map(product => (
+        <a key={product.id} href={localizeHref(product.href, countryCode)}
+          className="flex items-center gap-3 rounded-[10px] px-2 py-2 transition hover:bg-white/[0.06]" onClick={onClick}>
+          <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-[8px] bg-white/[0.06]">
+            {product.image ? <img src={product.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : null}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-bold">{product.title}</span>
+            <span className="mt-0.5 block text-[12px] text-white/80">{product.price ? `From ${product.price}` : result.data.pricing ? "Checking price..." : "View product"}{product.soldOut ? " · Sold out" : ""}</span>
+          </span>
+        </a>
+      ))}
+      {result.data.brands.length > 0 && <div className="mt-3 border-t border-white/10 pt-3">
+        <p className="px-2 text-[12px] text-white/70">Related brands</p>
+        <div className="mt-1 flex flex-wrap gap-1">
+          {result.data.brands.map(brand => <a key={brand}
+            href={localizeHref(`/store?q=${encodeURIComponent(`${brand} ${trimmedQuery}`)}`, countryCode)} onClick={onClick}
+            className="inline-flex min-h-11 items-center px-2 text-[12px] font-bold text-[#C8D050] underline underline-offset-4">{brand}</a>)}
+        </div>
+      </div>}
+    </div>
+  )
 }
 
 function SearchSuggestionLink({

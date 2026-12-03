@@ -1,4 +1,5 @@
 export type SortOptions =
+  | "relevance"
   | "price_asc"
   | "price_desc"
   | "created_at"

@@ -22,12 +22,12 @@ export default function SortSelectMuse({
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
+  const options = params.get("q")?.trim() ? [{ value: "relevance" as const, label: "Most relevant" }, ...SORT_OPTIONS] : SORT_OPTIONS
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const menuRef = useRef<HTMLDivElement>(null)
   const current =
-    SORT_OPTIONS.find((option) => option.value === currentSort) ??
-    SORT_OPTIONS[0]
+    options.find((option) => option.value === currentSort) ?? options[0]
 
   useEffect(() => {
     const close = (event: MouseEvent) => {
@@ -75,7 +75,7 @@ export default function SortSelectMuse({
             role="listbox"
             className="absolute bottom-[calc(100%+8px)] right-0 z-[90] w-[220px] overflow-hidden rounded-xl border border-muse-black/10 bg-muse-black py-1.5 text-muse-cream shadow-xl small:bottom-auto small:top-[calc(100%+8px)]"
           >
-            {SORT_OPTIONS.map((option) => {
+            {options.map((option) => {
               const active = option.value === current.value
 
               return (
