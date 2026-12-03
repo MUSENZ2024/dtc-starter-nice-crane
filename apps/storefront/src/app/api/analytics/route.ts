@@ -1,3 +1,4 @@
+import { hasDashboardSession } from "../../../lib/dashboard-session"
 import { NextRequest, NextResponse } from "next/server"
 
 /**
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
   }
 
   const token = request.headers.get("x-gate-token")
-  if (token !== gatePassword) {
+  if (token !== gatePassword && !(token === "medusa-session" && hasDashboardSession(request, "analytics"))) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
   }
 

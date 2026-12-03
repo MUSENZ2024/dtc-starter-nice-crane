@@ -1,3 +1,4 @@
+import { hasDashboardSession } from "../../../../lib/dashboard-session"
 import { legacyCampaignReport } from "../../../../lib/marketing-legacy-report"
 import { marketingRead, clearMarketingReadCache, type MarketingRead } from "../../../../lib/marketing-upstream"
 import { EMAIL_FLOW_CATALOG, classifyEmailArea } from "../../../../lib/email-flow-catalog"
@@ -14,7 +15,7 @@ async function proxy(request:NextRequest,context:{params:Promise<{path:string[]}
  const password=process.env.MUSE_MARKETING_GATE_PASSWORD,key=process.env.MUSE_MARKETING_MEDUSA_KEY
  if(!password||!key)return json({message:"Marketing credentials are not configured."},503)
  const actual=Buffer.from(request.headers.get("x-gate-token")||""),expected=Buffer.from(password)
- if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return json({message:"Incorrect marketing password."},401)
+ if(!(actual.length===expected.length&&timingSafeEqual(actual,expected))&&!(request.headers.get("x-gate-token")==="medusa-session"&&hasDashboardSession(request,"marketing")))return json({message:"Incorrect marketing password."},401)
  if(request.method==="POST"&&request.headers.get("origin")!==request.nextUrl.origin)return json({message:"Request origin rejected."},403)
  const path=(await context.params).path.join("/")
  if(!(request.method==="GET"?reads:writes).test(path))return json({message:"Unsupported marketing action."},404)

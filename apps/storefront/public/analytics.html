@@ -1158,6 +1158,18 @@ document.getElementById("refreshBtn").addEventListener("click", render);
 document.getElementById("exportBtn").addEventListener("click", exportCSV);
 
 if(gateIsUnlocked()) unlockApp();
+
+// A handoff is accepted only after the server verifies Medusa's signed grant.
+(async()=>{
+ const token=new URLSearchParams(location.hash.slice(1)).get('medusa');
+ if(!token)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ try{
+  const response=await fetch('/api/dashboard-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dashboard:'analytics',token})});
+  if(!response.ok)throw Error('Medusa access expired. Open this dashboard from Medusa again.');
+  gateToken="medusa-session";unlockApp();
+ }catch(error){document.getElementById("gateError").textContent=error.message;}
+})();
 </script>
 </div>
 </body>

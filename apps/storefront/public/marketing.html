@@ -157,5 +157,17 @@ document.querySelectorAll('[data-manage]').forEach(b=>b.onclick=()=>run(b,async(
 function showPreview(html){$('#preview-frame').srcdoc=html;$('#preview-dialog').showModal()}
 $('#close-preview').onclick=()=>{$('#preview-dialog').close();$('#preview-frame').srcdoc=''};
 window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.returnValue=''}});
+
+// A handoff is accepted only after the server verifies Medusa's signed grant.
+(async()=>{
+ const token=new URLSearchParams(location.hash.slice(1)).get('medusa');
+ if(!token)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ try{
+  const response=await fetch('/api/dashboard-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dashboard:'marketing',token})});
+  if(!response.ok)throw Error('Medusa access expired. Open this dashboard from Medusa again.');
+  state.token="medusa-session";await api('control');$('#gate').hidden=true;$('#app').hidden=false;await go('overview');
+ }catch(error){state.token='';$('#gate').hidden=false;$('#app').hidden=true;$('#login-error').textContent=error.message;}
+})();
 </script>
 </body></html>
