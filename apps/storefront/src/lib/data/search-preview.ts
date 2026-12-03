@@ -6,7 +6,7 @@ import { isProductOutOfStock } from "@lib/util/product-availability"
 
 /** Prices and availability come from the region-aware Store API, never guessed from a title. */
 export async function getSearchProductPreviews(ids: string[], countryCode: string) {
-  if (!Array.isArray(ids) || ids.length > 5 || ids.some(id => typeof id !== "string" || !/^prod_[a-zA-Z0-9]+$/.test(id))) return []
+  if (!Array.isArray(ids) || ids.length > 5 || ids.some(id => typeof id !== "string" || !/^prod_[a-zA-Z0-9_-]{1,200}$/.test(id))) return []
   if (!ids.length || !/^[a-z]{2}$/i.test(countryCode)) return []
   return (await listProducts({
     countryCode, revalidateSeconds: 0,
