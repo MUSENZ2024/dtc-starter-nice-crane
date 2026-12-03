@@ -8,6 +8,7 @@ jest.mock("../../modules/buckydrop", () => ({ BUCKYDROP_MODULE: "buckydrop" }))
 
 import { SALOMON_SUPPLIER_PRODUCTS } from "../salomon-supplier-mapping"
 import { prepareSalomonMappingsStep, createSalomonMappingsStep, updateSalomonMappingsStep, verifySalomonMappingsStep } from "../../workflows/steps/map-salomon-suppliers"
+import { GET } from "../../api/admin/buckydrop/salomon-mappings/route"
 
 const prepare: any = prepareSalomonMappingsStep
 const create: any = createSalomonMappingsStep
@@ -75,4 +76,16 @@ it("corrects an existing mapping and restores the previous value during rollback
   expect(saved.get(previous.id).sku_code).not.toBe("old-sku")
   await update.compensate(updated.compensation, context)
   expect(saved.get(previous.id).sku_code).toBe("old-sku")
+})
+
+it("audits saved mappings through the read-only admin endpoint", async () => {
+  const { saved, svc, context } = fixture()
+  await execute(context)
+  const json = jest.fn()
+  await GET({ scope: context.container } as any, { json } as any)
+  expect(json.mock.calls[0][0]).toMatchObject({ verified: true, expected: 631, matching_active: 631, remarked: 234, mismatched_variant_ids: [] })
+  expect(svc.createBuckyDropVariantMaps).toHaveBeenCalledTimes(1)
+  saved.values().next().value.active = false
+  await GET({ scope: context.container } as any, { json } as any)
+  expect(json.mock.calls[1][0]).toMatchObject({ verified: false, matching_active: 630 })
 })

@@ -14,4 +14,6 @@ Verified against the three Weidian listings on 3 December 2026. The merchant con
 
 Setup does not create supplier orders. The existing admin order action remains the mechanism for submitting an order to BuckyDrop.
 
+Authenticated read-only audit: `GET /admin/buckydrop/salomon-mappings` compares every current variant mapping with the supplier manifest and returns coverage, mismatches, unsupported active sizes, and sample mappings. It performs no writes and exposes no customer records.
+
 Validation: focused mapping/payload tests, repeat-run and rollback tests, a dry run against production variant IDs, TypeScript checking, and the backend build.
