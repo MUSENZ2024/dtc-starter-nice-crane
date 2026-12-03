@@ -47,12 +47,20 @@ export const matchesSegment = (subscriber: Record<string, any>, definition: Segm
 
 export const estimateSegment = (subscribers: Array<Record<string, any>>, definition: SegmentDefinition, context: SegmentContext = {}) => subscribers.filter((subscriber) => matchesSegment(subscriber, definition, context))
 
+// One-off, owner-authorised exception for Wrapped. Other campaigns retain the
+// configured frequency cap; this exception expires at 2:45pm NZDT on 4 December.
+export const WRAPPED_FREQUENCY_EXCEPTION = {
+  campaignId: "01M8WQWH4N0T2A61021TGT26VN",
+  expiresAt: Date.parse("2026-12-04T01:45:00Z"),
+} as const
+
 export const materializeAudience = ({ subscribers, matchedIds, recentlySentIds, campaignId }: { subscribers: Array<Record<string, any>>; matchedIds: Set<string>; recentlySentIds: Set<string>; campaignId: string }) => {
+  const bypassFrequency = campaignId === WRAPPED_FREQUENCY_EXCEPTION.campaignId && Date.now() < WRAPPED_FREQUENCY_EXCEPTION.expiresAt
   const seen = new Set<string>()
   return subscribers.flatMap((subscriber) => {
     if (seen.has(subscriber.id)) return []
     seen.add(subscriber.id)
-    const reason = subscriber.status !== "subscribed" ? subscriber.status : !matchedIds.has(subscriber.id) ? "segment_mismatch" : recentlySentIds.has(subscriber.id) ? "frequency_cap" : null
+    const reason = subscriber.status !== "subscribed" ? subscriber.status : !matchedIds.has(subscriber.id) ? "segment_mismatch" : !bypassFrequency && recentlySentIds.has(subscriber.id) ? "frequency_cap" : null
     return [{ campaign_id: campaignId, subscriber_id: subscriber.id, email: subscriber.email_normalized, status: reason ? "excluded" as const : "scheduled" as const, exclusion_reason: reason }]
   })
 }
