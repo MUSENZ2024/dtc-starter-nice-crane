@@ -10,7 +10,7 @@ Verified against the three Weidian listings on 3 December 2026. The merchant con
 - The 234 grouped-size mappings include `REMARK:` and the individual supplier size. The existing order payload builder copies these into both `productAttribute` and `orderRemark`.
 - Conversion uses the US men's size, checked against the MUSE SKU. Existing women's labels vary between a 1 and 1.5 offset and are not changed by this release.
 
-`src/lib/data/salomon-supplier-mapping.json` contains the exact supplier SKU IDs. `setup-salomon-supplier-mapping.ts` runs during predeploy through a compensating workflow, validates all products and variants before writing, and reads every saved mapping back before reporting `buckydrop-salomon-mapping VERIFIED`. Repeating the setup leaves matching rows unchanged. The output includes counts, unavailable variant IDs, and a SHA-256 digest of the verified mapping plan.
+`src/lib/data/salomon-supplier-mapping.json` contains the exact supplier SKU IDs. The deployment data migration `map-buckydrop-salomon-colours.ts` invokes `setup-salomon-supplier-mapping.ts` through a compensating workflow, validates all products and variants before writing, and reads every saved mapping back before reporting `buckydrop-salomon-mapping VERIFIED`. This production environment relies on Medusa's data migration path rather than a package predeploy hook. Repeating the setup leaves matching rows unchanged. The output includes counts, unavailable variant IDs, and a SHA-256 digest of the verified mapping plan.
 
 Setup does not create supplier orders. The existing admin order action remains the mechanism for submitting an order to BuckyDrop.
 
