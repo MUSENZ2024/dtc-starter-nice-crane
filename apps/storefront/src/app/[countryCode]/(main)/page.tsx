@@ -1,5 +1,5 @@
 import HoverImage from "@modules/products/components/hover-image"
-import CampaignImage from "@modules/common/components/campaign-image"
+import WrappedHero from "@modules/home/components/wrapped"
 import { RetailBenefits, RetailEditorial, RetailCategories } from "@modules/home/components/retail-sections"
 import DeliveryBadge from "@modules/products/components/delivery-badge"
 import { Metadata } from "next"
@@ -307,52 +307,7 @@ export default async function Home(props: Props) {
           __html: JSON.stringify([organizationJsonLd, websiteJsonLd]),
         }}
       />
-      <section className="grid min-h-[620px] bg-[#F4F2ED] small:grid-cols-[1.2fr_0.8fr]">
-        <div className="flex flex-col justify-center px-[18px] py-12 small:px-[clamp(48px,7vw,112px)] small:py-20">
-          <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.18em] text-[#C1440E]">
-            The spring rotation
-          </p>
-          <h1 className="max-w-[760px] font-condensed text-[clamp(48px,7vw,98px)] font-normal uppercase leading-[0.92] tracking-[-0.035em]">
-            Trending <span className="text-[#C1440E]">now.</span>
-            <br />
-            Priced for MUSE.
-          </h1>
-          <p className="mt-6 max-w-[580px] text-[16px] leading-[1.6] text-[#6F6B66] small:text-[18px]">
-            Affordable sneakers, shoes and streetwear with tracked delivery and
-            real support from MUSE NZ.
-          </p>
-          <div className="mt-8 grid max-w-[470px] grid-cols-2 gap-2.5">
-            <LocalizedClientLink
-              href="/categories/footwear"
-              className="inline-flex min-h-[50px] items-center justify-center border border-[#0A0A0A] bg-[#0A0A0A] px-4 text-center text-[11px] font-bold uppercase tracking-[0.12em] text-white transition hover:border-[#C1440E] hover:bg-[#C1440E] small:px-7 small:text-[12px]"
-            >
-              Shop footwear
-            </LocalizedClientLink>
-            <LocalizedClientLink
-              href="/store?stock=nz-stock"
-              className="inline-flex min-h-[50px] items-center justify-center border border-[#0A0A0A] bg-transparent px-4 text-center text-[11px] font-bold uppercase tracking-[0.12em] text-[#0A0A0A] transition hover:bg-white small:px-7 small:text-[12px]"
-            >
-              Shop NZ Stock
-            </LocalizedClientLink>
-          </div>
-        </div>
-
-        <LocalizedClientLink
-          href="/collections/spring-rotation"
-          className="relative block min-h-[440px] overflow-hidden bg-[#EBE4D7] small:min-h-[620px]"
-        >
-          <CampaignImage
-            campaign={1}
-            alt="Selection of trending footwear in the MUSE Spring Rotation"
-            priority
-            sizes="(max-width: 1023px) 100vw, 42vw"
-            className="object-cover"
-          />
-          <span className="absolute right-5 top-5 bg-[#C8D050] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0A0A0A]">
-            New campaign
-          </span>
-        </LocalizedClientLink>
-      </section>
+      <WrappedHero />
 
       <RetailBenefits />
 
