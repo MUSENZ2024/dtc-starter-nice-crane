@@ -56,6 +56,7 @@ async function main() {
   let calls = 0
   global.fetch = async (_url, init) => {
     calls++
+    assert.equal(init.redirect, 'manual') // Compatible with Cloudflare's existing deployment settings.
     const body = JSON.parse(init.body)
     return new Response(JSON.stringify({ dashboard: body.dashboard }), { status: grants.verifyDashboardGrant(body.token, body.dashboard) ? 200 : 401 })
   }
