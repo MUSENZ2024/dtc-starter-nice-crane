@@ -3,7 +3,10 @@ import { Children, isValidElement, type ComponentProps, type CSSProperties, type
 const { Head } = Email
 import { colors, DARK_MODE_OVERRIDE_STYLE, FONT_STACK, logoUrl } from "./order-email-theme"
 
-const fontBase = (process.env.MUSE_EMAIL_FONT_BASE_URL || "https://musenz.com/email-fonts").replace(/\/$/, "")
+const fontBase = process.env.MUSE_EMAIL_FONT_BASE_URL?.replace(/\/$/, "")
+const fontUrl = (file: string) => fontBase
+  ? `${fontBase}/${file}`
+  : `https://musenz.com/api/email-fonts/${file.replace(/\.woff$/, "")}`
 
 export function OrderEmailHead() {
   return <Head>
@@ -11,8 +14,8 @@ export function OrderEmailHead() {
     <meta name="color-scheme" content="light dark" />
     <meta name="supported-color-schemes" content="light dark" />
     <style>{[
-      ...[400, 600, 700].map(weight => `@font-face{font-family:Barlow;font-style:normal;font-weight:${weight};mso-font-alt:Arial;src:url(${fontBase}/barlow-${weight}.woff) format('woff');}`),
-      `@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;mso-font-alt:Arial;src:url(${fontBase}/barlow-condensed-700.woff) format('woff');}`,
+      ...[400, 600, 700].map(weight => `@font-face{font-family:Barlow;font-style:normal;font-weight:${weight};mso-font-alt:Arial;src:url(${fontUrl(`barlow-${weight}.woff`)}) format('woff');}`),
+      `@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;mso-font-alt:Arial;src:url(${fontUrl("barlow-condensed-700.woff")}) format('woff');}`,
     ].join("\n")}</style>
     {/* Static markup only: emit an MSO conditional without changing send renderers. */}
     <style dangerouslySetInnerHTML={{ __html: "</style><!--[if mso]><style>table.order-content{width:600px!important;}table.order-footer{width:480px!important;}body,table,td,p,a,span,h1,h2{font-family:Arial,Helvetica,sans-serif!important;}</style><![endif]--><style>" }} />
