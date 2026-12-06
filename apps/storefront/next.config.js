@@ -67,6 +67,11 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Email clients fetch these public fonts from a different origin.
+        source: "/email-fonts/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
         source: "/_next/image",
         headers: [
           {

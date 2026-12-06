@@ -1,8 +1,8 @@
+import { OrderEmailHead, OrderEmailHeader, OrderEmailCell, OrderEmailLink, OrderEmailSpan, OrderEmailButton, OrderEmailStrong } from "./OrderEmailDesign"
 import {
   Body,
   Column,
   Container,
-  Head,
   Heading,
   Html,
   Img,
@@ -10,8 +10,8 @@ import {
   Row,
   Section,
   Text,
-} from "@react-email/components"
-import { bgcolor, colors, DARK_MODE_OVERRIDE_STYLE, FONT_STACK, formatMoney, FulfillmentType, icons, logoUrl } from "./theme"
+} from "./OrderEmailDesign"
+import { bgcolor, colors, DISPLAY_FONT_STACK, FONT_STACK, formatMoney, FulfillmentType, icons, logoUrl } from "./order-email-theme"
 import type { EmailItem } from "./OrderConfirmationTemplate"
 
 export type OrderPreparingProps = {
@@ -40,24 +40,27 @@ const textStyle = {
 
 const cardStyle = {
   backgroundColor: colors.white,
-  borderRadius: "20px",
-  padding: "30px 26px",
-  marginBottom: "16px",
+  borderRadius: 0,
+  padding: "24px 0",
+  borderTop: `1px solid ${colors.border}`,
+  marginBottom: "8px",
 }
 
 const softCardStyle = {
   backgroundColor: colors.creamDeep,
-  borderRadius: "16px",
-  padding: "16px",
+  borderRadius: 0,
+  padding: "16px 12px",
 }
 
 const cardTitleStyle = {
   ...textStyle,
-  fontSize: "12px",
+  fontFamily: DISPLAY_FONT_STACK,
+  lineHeight: "34px",
+  fontSize: "30px",
   fontWeight: "bold" as const,
-  letterSpacing: "0.1em",
-  color: colors.muted,
-  margin: "0 0 18px",
+  letterSpacing: "0.04em",
+  color: colors.black,
+  margin: "0 0 16px",
 }
 
 const PREP_TIMELINE: Record<FulfillmentType, { title: string; desc: string }[]> = {
@@ -86,7 +89,7 @@ function AddressLines({ lines, phone }: { lines: string[]; phone?: string | null
             ...textStyle,
             color: index === 0 ? colors.black : colors.muted,
             fontWeight: index === 0 ? "bold" : "normal",
-            fontSize: "13.5px",
+            fontSize: "14px",
             lineHeight: "1.5",
             margin: index === 0 ? "0 0 4px" : "2px 0",
           }}
@@ -95,7 +98,7 @@ function AddressLines({ lines, phone }: { lines: string[]; phone?: string | null
         </Text>
       ))}
       {phone ? (
-        <Text style={{ ...textStyle, color: colors.muted, fontSize: "12.5px", margin: "10px 0 0" }}>
+        <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "10px 0 0" }}>
           Phone: {phone}
         </Text>
       ) : null}
@@ -107,9 +110,9 @@ function IconSquare({ src, alt }: { src: string; alt: string }) {
   return (
     <table cellPadding="0" cellSpacing="0" role="presentation" bgcolor={colors.black}>
       <tr>
-        <td {...bgcolor(colors.black)} style={{ width: "40px", height: "40px", borderRadius: "11px", backgroundColor: colors.black, textAlign: "center", verticalAlign: "middle" }}>
+        <OrderEmailCell {...bgcolor(colors.black)} style={{ width: "40px", height: "40px", borderRadius: 0, backgroundColor: colors.black, textAlign: "center", verticalAlign: "middle" }}>
           <Img src={src} alt={alt} width="18" height="18" style={{ margin: "0 auto" }} />
-        </td>
+        </OrderEmailCell>
       </tr>
     </table>
   )
@@ -117,15 +120,15 @@ function IconSquare({ src, alt }: { src: string; alt: string }) {
 
 function SocialIcon({ href, src, alt }: { href: string; src: string; alt: string }) {
   return (
-    <a href={href} style={{ textDecoration: "none" }}>
-      <table cellPadding="0" cellSpacing="0" role="presentation" style={{ display: "inline-table", marginRight: "12px" }}>
-        <tr>
-          <td style={{ width: "40px", height: "40px", borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.08)", textAlign: "center", verticalAlign: "middle" }}>
+    <table cellPadding="0" cellSpacing="0" role="presentation" style={{ display: "inline-table", margin: "0 6px" }}>
+      <tr>
+        <OrderEmailCell {...bgcolor(colors.black)} style={{ width: "44px", height: "44px", backgroundColor: colors.black, textAlign: "center", verticalAlign: "middle" }}>
+          <OrderEmailLink href={href} style={{ display: "block", padding: "13px", textDecoration: "none" }}>
             <Img src={src} alt={alt} width="18" height="18" style={{ margin: "0 auto" }} />
-          </td>
-        </tr>
-      </table>
-    </a>
+          </OrderEmailLink>
+        </OrderEmailCell>
+      </tr>
+    </table>
   )
 }
 
@@ -145,11 +148,11 @@ function Timeline({ type }: { type: FulfillmentType }) {
             <Column style={{ width: "32px", verticalAlign: "top" }}>
               <table cellPadding="0" cellSpacing="0" role="presentation" style={{ margin: "0 auto" }}>
                 <tr>
-                  <td
+                  <OrderEmailCell
                     style={{
                       width: "26px",
                       height: "26px",
-                      borderRadius: "50%",
+                      borderRadius: 0,
                       backgroundColor: done ? colors.green : colors.creamDeep,
                       textAlign: "center",
                       verticalAlign: "middle",
@@ -161,13 +164,13 @@ function Timeline({ type }: { type: FulfillmentType }) {
                     }}
                   >
                     {done ? "✓" : "•"}
-                  </td>
+                  </OrderEmailCell>
                 </tr>
                 {!isLast && (
                   <tr>
-                    <td style={{ textAlign: "center" }}>
+                    <OrderEmailCell style={{ textAlign: "center" }}>
                       <div style={{ width: "2px", height: "26px", backgroundColor: done ? colors.green : colors.border, margin: "3px auto" }} />
-                    </td>
+                    </OrderEmailCell>
                   </tr>
                 )}
               </table>
@@ -175,9 +178,9 @@ function Timeline({ type }: { type: FulfillmentType }) {
             <Column style={{ verticalAlign: "top", paddingLeft: "14px", paddingBottom: isLast ? 0 : "18px" }}>
               <Text style={{ ...textStyle, fontSize: "14px", fontWeight: "bold", color: done ? colors.black : colors.muted, margin: 0 }}>
                 {step.title}
-                {isCurrent ? <span style={{ color: colors.green }}> — now</span> : null}
+                {isCurrent ? <OrderEmailSpan style={{ color: colors.green }}> — now</OrderEmailSpan> : null}
               </Text>
-              <Text style={{ ...textStyle, color: colors.muted, fontSize: "12.5px", margin: "3px 0 0", lineHeight: "1.55" }}>
+              <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "3px 0 0", lineHeight: "1.55" }}>
                 {step.desc}
               </Text>
             </Column>
@@ -210,96 +213,90 @@ export function OrderPreparingTemplate({
   const shippingAmount = shippingTotal ?? Math.max(0, total - itemSubtotal - taxTotal + discountTotal - shippingProtectionAmount)
 
   return (
-    <Html lang="en">
-      <Head>
-        <meta name="color-scheme" content="light" />
-        <meta name="supported-color-schemes" content="light" />
-        <style>{DARK_MODE_OVERRIDE_STYLE}</style>
-      </Head>
+    <Html lang="en-NZ">
+      <OrderEmailHead />
       <Preview>Your MUSE NZ order #{displayId} is being prepped.</Preview>
-      <Body className="em-bg-page" style={{ backgroundColor: colors.creamDeep, margin: 0, padding: 0, colorScheme: "light" }}>
+      <Body className="em-bg-page" style={{ backgroundColor: colors.creamDeep, margin: 0, padding: 0, colorScheme: "light dark" }}>
         <table width="100%" cellPadding="0" cellSpacing="0" role="presentation" bgcolor={colors.creamDeep} className="em-bg-page" style={{ backgroundColor: colors.creamDeep }}>
           <tr>
-            <td>
-              <Section className="em-bg-dark" style={{ backgroundColor: colors.black, padding: "26px 0", textAlign: "center" }} bgcolor={colors.black}>
-                <Img src={logoUrl} width="150" alt="MUSE NZ" style={{ margin: "0 auto" }} />
-              </Section>
+            <OrderEmailCell>
+              <OrderEmailHeader />
 
-              <Container style={{ maxWidth: "560px", margin: "0 auto", padding: "44px 18px 36px" }}>
+              <Container className="order-content" style={{ maxWidth: "600px", width: "100%", margin: "0 auto", padding: "32px 40px", boxSizing: "border-box" }}>
                 <Section style={{ textAlign: "center", padding: "0 0 34px" }}>
-                  <Text style={{ ...textStyle, color: colors.green, fontSize: "11.5px", fontWeight: "bold", letterSpacing: "0.12em", margin: "0 0 18px" }}>
+                  <Text style={{ ...textStyle, color: colors.green, fontSize: "11.5px", fontWeight: "bold", letterSpacing: "0.06em", margin: "0 0 18px" }}>
                     BEING PREPPED
                   </Text>
-                  <Heading style={{ ...textStyle, fontSize: "36px", lineHeight: "1.15", letterSpacing: "-0.02em", margin: "0 0 18px" }}>
+                  <Heading as="h1" className="order-hero" style={{ ...textStyle, fontFamily: DISPLAY_FONT_STACK, fontWeight: 700, fontSize: "40px", lineHeight: "44px", letterSpacing: 0, margin: "0 0 18px" }}>
                     Your order is in the works.
                   </Heading>
                   <table cellPadding="0" cellSpacing="0" role="presentation" style={{ margin: "0 auto 18px" }}>
                     <tr>
-                      <td
+                      <OrderEmailCell
                         {...bgcolor(colors.black)}
                         style={{
                           backgroundColor: colors.black,
-                          borderRadius: "999px",
+                          borderRadius: 0,
                           padding: "10px 22px",
                           fontFamily: FONT_STACK,
                           fontSize: "16px",
                           fontWeight: "bold",
                           color: colors.white,
-                          whiteSpace: "nowrap",
+                          overflowWrap: "anywhere",
                         }}
                       >
-                        Order <span style={{ color: colors.yellow }}>#{displayId}</span>
-                      </td>
+                        Order <OrderEmailSpan style={{ color: colors.yellow }}>#{displayId}</OrderEmailSpan>
+                      </OrderEmailCell>
                     </tr>
                   </table>
-                  <Text style={{ ...textStyle, color: colors.muted, fontSize: "15px", lineHeight: "1.6", margin: "0 auto", maxWidth: "420px" }}>
+                  <Text style={{ ...textStyle, color: colors.muted, fontSize: "17px", lineHeight: "26px", margin: "0 auto", maxWidth: "420px" }}>
                     Thanks {customerName}, your order is locked in and being prepped for shipment.
                   </Text>
                 </Section>
 
                 <Section style={cardStyle} bgcolor={colors.white} className="em-bg-card">
-                  <Text style={cardTitleStyle}>ORDER SUMMARY</Text>
+                  <Heading as="h2" className="order-section-title" style={cardTitleStyle}>ORDER SUMMARY</Heading>
                   {items.map((item, index) => (
                     <Section key={item.id} style={{ ...softCardStyle, marginTop: index ? "10px" : 0 }} bgcolor={colors.creamDeep} className="em-bg-soft">
                       <Row>
-                        <Column style={{ width: "80px", verticalAlign: "middle" }}>
+                        <Column style={{ width: "64px", verticalAlign: "middle" }}>
                           {item.thumbnail ? (
-                            <Img src={item.thumbnail} alt={item.title} width="72" height="72" style={{ borderRadius: "12px", objectFit: "cover" }} />
+                            <Img src={item.thumbnail} alt={item.title} width="56" style={{ borderRadius: 0, maxWidth: "100%", height: "auto" }} />
                           ) : (
                             <table cellPadding="0" cellSpacing="0" role="presentation">
                               <tr>
-                                <td {...bgcolor(colors.white)} style={{ width: "72px", height: "72px", borderRadius: "12px", backgroundColor: colors.white }} />
+                                <OrderEmailCell {...bgcolor(colors.white)} style={{ width: "72px", height: "72px", borderRadius: 0, backgroundColor: colors.white }} />
                               </tr>
                             </table>
                           )}
                         </Column>
-                        <Column style={{ paddingLeft: "14px", verticalAlign: "middle" }}>
+                        <Column style={{ paddingLeft: "8px", verticalAlign: "middle" }}>
                           <Text style={{ ...textStyle, fontSize: "15px", fontWeight: "bold", margin: 0 }}>{item.title}</Text>
-                          <Text style={{ ...textStyle, color: colors.muted, fontSize: "12.5px", margin: "4px 0 8px" }}>
+                          <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "4px 0 8px" }}>
                             {item.variantTitle ? `${item.variantTitle} · ` : ""}Qty {item.quantity}
                           </Text>
                           <table cellPadding="0" cellSpacing="0" role="presentation">
                             <tr>
-                              <td
+                              <OrderEmailCell
                                 {...bgcolor(colors.blueSoft)}
                                 style={{
                                   fontFamily: FONT_STACK,
-                                  fontSize: "10px",
+                                  fontSize: "12px",
                                   fontWeight: "bold",
                                   letterSpacing: "0.04em",
                                   color: colors.blue,
                                   backgroundColor: colors.blueSoft,
-                                  borderRadius: "999px",
+                                  borderRadius: 0,
                                   padding: "4px 11px",
-                                  whiteSpace: "nowrap",
+                                  overflowWrap: "anywhere",
                                 }}
                               >
                                 {shippingMethodLabel.toUpperCase()}
-                              </td>
+                              </OrderEmailCell>
                             </tr>
                           </table>
                         </Column>
-                        <Column style={{ width: "84px", textAlign: "right", verticalAlign: "middle" }}>
+                        <Column style={{ width: "72px", textAlign: "right", verticalAlign: "middle" }}>
                           <Text style={{ ...textStyle, fontSize: "15px", fontWeight: "bold", margin: 0 }}>{formatMoney(item.unitPrice * item.quantity, currencyCode)}</Text>
                         </Column>
                       </Row>
@@ -309,18 +306,18 @@ export function OrderPreparingTemplate({
                   <Section style={{ marginTop: "22px" }}>
                     <Row>
                       <Column>
-                        <Text style={{ ...textStyle, color: colors.muted, fontSize: "13.5px", margin: "7px 0" }}>Subtotal</Text>
+                        <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "7px 0" }}>Subtotal</Text>
                       </Column>
                       <Column style={{ textAlign: "right" }}>
-                        <Text style={{ ...textStyle, fontSize: "13.5px", margin: "7px 0" }}>{formatMoney(itemSubtotal, currencyCode)}</Text>
+                        <Text style={{ ...textStyle, fontSize: "14px", margin: "7px 0" }}>{formatMoney(itemSubtotal, currencyCode)}</Text>
                       </Column>
                     </Row>
                     <Row>
                       <Column>
-                        <Text style={{ ...textStyle, color: colors.muted, fontSize: "13.5px", margin: "7px 0" }}>Shipping — {shippingMethodLabel}</Text>
+                        <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "7px 0" }}>Shipping — {shippingMethodLabel}</Text>
                       </Column>
                       <Column style={{ textAlign: "right" }}>
-                        <Text style={{ ...textStyle, fontSize: "13.5px", margin: "7px 0", color: shippingAmount ? colors.text : colors.green, fontWeight: shippingAmount ? "normal" : "bold" }}>
+                        <Text style={{ ...textStyle, fontSize: "14px", margin: "7px 0", color: shippingAmount ? colors.text : colors.green, fontWeight: shippingAmount ? "normal" : "bold" }}>
                           {shippingAmount ? formatMoney(shippingAmount, currencyCode) : "Free"}
                         </Text>
                       </Column>
@@ -328,29 +325,29 @@ export function OrderPreparingTemplate({
                     {shippingProtectionAmount > 0 ? (
                       <Row>
                         <Column>
-                          <Text style={{ ...textStyle, color: colors.muted, fontSize: "13.5px", margin: "7px 0" }}>Shipping protection</Text>
+                          <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "7px 0" }}>Shipping protection</Text>
                         </Column>
                         <Column style={{ textAlign: "right" }}>
-                          <Text style={{ ...textStyle, fontSize: "13.5px", margin: "7px 0" }}>{formatMoney(shippingProtectionAmount, currencyCode)}</Text>
+                          <Text style={{ ...textStyle, fontSize: "14px", margin: "7px 0" }}>{formatMoney(shippingProtectionAmount, currencyCode)}</Text>
                         </Column>
                       </Row>
                     ) : null}
                     {discountTotal > 0 ? (
                       <Row>
                         <Column>
-                          <Text style={{ ...textStyle, color: colors.green, fontSize: "13.5px", margin: "7px 0" }}>Discount</Text>
+                          <Text style={{ ...textStyle, color: colors.green, fontSize: "14px", margin: "7px 0" }}>Discount</Text>
                         </Column>
                         <Column style={{ textAlign: "right" }}>
-                          <Text style={{ ...textStyle, color: colors.green, fontSize: "13.5px", margin: "7px 0" }}>-{formatMoney(discountTotal, currencyCode)}</Text>
+                          <Text style={{ ...textStyle, color: colors.green, fontSize: "14px", margin: "7px 0" }}>-{formatMoney(discountTotal, currencyCode)}</Text>
                         </Column>
                       </Row>
                     ) : null}
                     <Row>
                       <Column>
-                        <Text style={{ ...textStyle, color: colors.muted, fontSize: "13.5px", margin: "7px 0" }}>GST included</Text>
+                        <Text style={{ ...textStyle, color: colors.muted, fontSize: "14px", margin: "7px 0" }}>GST included</Text>
                       </Column>
                       <Column style={{ textAlign: "right" }}>
-                        <Text style={{ ...textStyle, fontSize: "13.5px", margin: "7px 0" }}>{formatMoney(taxTotal, currencyCode)}</Text>
+                        <Text style={{ ...textStyle, fontSize: "14px", margin: "7px 0" }}>{formatMoney(taxTotal, currencyCode)}</Text>
                       </Column>
                     </Row>
                     <Row style={{ borderTop: `2px solid ${colors.black}` }}>
@@ -366,40 +363,36 @@ export function OrderPreparingTemplate({
                 </Section>
 
                 <Section style={cardStyle} bgcolor={colors.white} className="em-bg-card">
-                  <Text style={cardTitleStyle}>DELIVERING TO</Text>
+                  <Heading as="h2" className="order-section-title" style={cardTitleStyle}>DELIVERING TO</Heading>
                   <Section style={{ marginBottom: "20px" }}>
                     <AddressLines lines={addressLines} phone={phone} />
                   </Section>
                 </Section>
 
                 <Section style={cardStyle} bgcolor={colors.white} className="em-bg-card">
-                  <Text style={cardTitleStyle}>WHAT HAPPENS NEXT</Text>
+                  <Heading as="h2" className="order-section-title" style={cardTitleStyle}>WHAT HAPPENS NEXT</Heading>
                   <Timeline type={fulfillmentType} />
                 </Section>
 
                 <Section style={cardStyle} bgcolor={colors.white} className="em-bg-card">
-                  <Text style={cardTitleStyle}>WHAT'S NEXT</Text>
-                  <Text style={{ ...textStyle, color: colors.text, fontSize: "13.5px", lineHeight: "1.7", margin: "0 0 9px" }}>
+                  <Heading as="h2" className="order-section-title" style={cardTitleStyle}>WHAT'S NEXT</Heading>
+                  <Text style={{ ...textStyle, color: colors.text, fontSize: "14px", lineHeight: "1.7", margin: "0 0 9px" }}>
                     → We'll email you when it ships with your tracking number.
                   </Text>
-                  <Text style={{ ...textStyle, color: colors.text, fontSize: "13.5px", lineHeight: "1.7", margin: "0 0 9px" }}>
+                  <Text style={{ ...textStyle, color: colors.text, fontSize: "14px", lineHeight: "1.7", margin: "0 0 9px" }}>
                     → You can use the tracking page once that number is live.
                   </Text>
-                  <Text style={{ ...textStyle, color: colors.text, fontSize: "13.5px", lineHeight: "1.7", margin: 0 }}>
-                    → Questions? Reply to this email or DM <a href="https://instagram.com/muse.nz" style={{ color: colors.text, fontWeight: "bold" }}>@muse.nz</a>.
+                  <Text style={{ ...textStyle, color: colors.text, fontSize: "14px", lineHeight: "1.7", margin: 0 }}>
+                    → Questions? Reply to this email or DM <OrderEmailLink href="https://instagram.com/muse.nz" style={{ color: colors.text, fontWeight: "bold" }}>@muse.nz</OrderEmailLink>.
                   </Text>
                 </Section>
 
-                <Section style={{ ...cardStyle, padding: "22px 24px" }}>
-                  <Row>
-                    {["INSPECTED DISPATCH", "30-DAY MONEY BACK", "AUCKLAND PICKUP"].map((label) => (
-                      <Column key={label} style={{ textAlign: "center" }}>
-                        <Text style={{ ...textStyle, backgroundColor: colors.creamDeep, borderRadius: "999px", color: colors.text, display: "inline-block", fontSize: "10.5px", fontWeight: "bold", letterSpacing: "0.08em", margin: "0 4px", padding: "8px 10px" }}>
-                          {label}
-                        </Text>
-                      </Column>
-                    ))}
-                  </Row>
+                <Section style={{ ...cardStyle, padding: "20px 0", textAlign: "center" }}>
+                  {["INSPECTED DISPATCH", "30-DAY MONEY BACK", "AUCKLAND PICKUP"].map((label) => (
+                    <Text key={label} style={{ ...textStyle, display: "inline-block", fontSize: "12px", lineHeight: "18px", fontWeight: "bold", margin: "4px", padding: "8px" }}>
+                      {label}
+                    </Text>
+                  ))}
                 </Section>
 
                 <Section style={{ ...cardStyle, padding: "30px 24px", textAlign: "center" }}>
@@ -419,7 +412,7 @@ export function OrderPreparingTemplate({
                   <Section style={{ textAlign: "center", marginBottom: "20px" }}>
                     <Img src={logoUrl} width="120" alt="MUSE NZ" style={{ margin: "0 auto" }} />
                   </Section>
-                  <Text style={{ ...textStyle, fontSize: "12.5px", color: "#999999", lineHeight: "1.65", textAlign: "center", margin: "0 auto 24px", maxWidth: "320px" }}>
+                  <Text style={{ ...textStyle, fontSize: "14px", color: "#999999", lineHeight: "1.65", textAlign: "center", margin: "0 auto 24px", maxWidth: "320px" }}>
                     An online store for footwear, apparel, and everyday essentials. Shop current products with tracked delivery, and local support.
                   </Text>
                   <Section style={{ textAlign: "center", marginBottom: "24px" }}>
@@ -427,17 +420,17 @@ export function OrderPreparingTemplate({
                     <SocialIcon href="https://facebook.com/muse.nz" src={icons.facebook} alt="Facebook" />
                   </Section>
                   <Text style={{ textAlign: "center", fontSize: "11.5px", color: "#999999", margin: "0 0 20px" }}>
-                    <a href="https://musenz.com/faq" style={{ color: "#999999", marginRight: "16px" }}>FAQ</a>
-                    <a href="https://musenz.com/track" style={{ color: "#999999", marginRight: "16px" }}>Track Order</a>
-                    <a href="https://musenz.com/returns" style={{ color: "#999999", marginRight: "16px" }}>Returns</a>
-                    <a href="mailto:support@musenz.com" style={{ color: "#999999" }}>Contact Us</a>
+                    <OrderEmailLink href="https://musenz.com/faq" style={{ color: "#999999", marginRight: "16px" }}>FAQ</OrderEmailLink>
+                    <OrderEmailLink href="https://musenz.com/track" style={{ color: "#999999", marginRight: "16px" }}>Track Order</OrderEmailLink>
+                    <OrderEmailLink href="https://musenz.com/returns" style={{ color: "#999999", marginRight: "16px" }}>Returns</OrderEmailLink>
+                    <OrderEmailLink href="mailto:support@musenz.com" style={{ color: "#999999" }}>Contact Us</OrderEmailLink>
                   </Text>
-                  <Text style={{ textAlign: "center", fontSize: "11px", color: "#555555", margin: 0 }}>
+                  <Text style={{ textAlign: "center", fontSize: "11px", color: "#9C9892", margin: 0 }}>
                     © {new Date().getFullYear()} MUSE NZ. All rights reserved.
                   </Text>
                 </Container>
               </Section>
-            </td>
+            </OrderEmailCell>
           </tr>
         </table>
       </Body>
