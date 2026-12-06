@@ -28,6 +28,7 @@ describe("BuckyDrop customer tracking release", () => {
   })
   it("accepts physical scans from either leg, including Chinese carrier events", () => {
     expect(hasPhysicalCarrierScan(tracking("已收寄"), now)).toBe(true)
+    expect(hasPhysicalCarrierScan(tracking("中国邮政已收取邮件【Translation】China Post has received the mail"), now)).toBe(true)
     expect(hasPhysicalCarrierScan({ traceStatus: 2, destinationTraceInfo: tracking("Out for delivery").originTraceInfo }, now)).toBe(true)
   })
   it("keeps first observation and resets the delay for a replacement number", () => {

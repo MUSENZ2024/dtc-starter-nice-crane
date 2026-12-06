@@ -18,7 +18,7 @@ export type ParcelTrackingState = {
 
 // Fail closed: a label, manifest or electronic pre-advice is not carrier custody.
 const PRE_ADVICE = /information received|shipment information|electronic|pre[- ]?advi|label|manifest|awaiting|waiting|not (?:yet )?received|not picked|order (?:created|received|processed)|booking|数据|信息|预报|面单|待揽|未揽|等待/i
-const PHYSICAL_SCAN = /\b(?:accepted|collected|picked up|received by (?:the )?(?:carrier|post|courier)|arrival at|arrived at|departed|departure from|processed at|processed through|in transit|out for delivery|delivered|handed over to (?:the )?(?:carrier|post|courier))\b|已揽收|已收寄|已收件|已揽件|离开|到达|妥投|投递|已签收/i
+const PHYSICAL_SCAN = /\b(?:accepted|collected|picked up|received by (?:the )?(?:carrier|post|courier)|arrival at|arrived at|departed|departure from|processed at|processed through|in transit|out for delivery|delivered|handed over to (?:the )?(?:carrier|post|courier))\b|中国邮政已收取邮件|已揽收|已收寄|已收件|已揽件|离开|到达|妥投|投递|已签收/i
 
 export function hasPhysicalCarrierScan(tracking: BuckyTracking, now = Date.now()): boolean {
   if (![1, 2, 3, 4, 5].includes(tracking.traceStatus ?? 0)) return false
