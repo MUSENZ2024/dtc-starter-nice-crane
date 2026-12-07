@@ -23,6 +23,8 @@ export type OrderForBuckyDrop = {
         id: string
         title?: string | null
         product_title?: string | null
+        product_id?: string | null
+        product_handle?: string | null
         variant_id?: string | null
         quantity?: unknown
         detail?: { quantity?: unknown } | null
@@ -62,6 +64,24 @@ const toNumber = (v: unknown): number => {
 export const partnerOrderNoFor = (order: OrderForBuckyDrop) =>
   `MUSE-${order.display_id ?? order.id}`.slice(0, 32)
 
+type BuckyDropOrderItem = NonNullable<OrderForBuckyDrop["items"]>[number]
+
+const normalizeProtectionName = (value?: string | null) =>
+  (value ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ")
+
+export function isBuckyDropShippingProtection(item: BuckyDropOrderItem): boolean {
+  // Stable IDs cover historical lines whose display title was later changed.
+  if (item.product_id === "prod_01KTX62PPD4TF6AYBE5EDGQ9JK" ||
+      item.variant_id === "variant_01KTX62PTMAH55ARCGGA1N03FS") return true
+  if (normalizeProtectionName(item.product_handle) === "shipping protection") return true
+  // Older line snapshots may have no product handle or product ID.
+  return normalizeProtectionName(item.product_title) === "shipping protection" ||
+    (!item.product_title?.trim() && normalizeProtectionName(item.title) === "shipping protection")
+}
+
+export const buckyDropPhysicalItems = (order: OrderForBuckyDrop) =>
+  (order.items ?? []).filter((item) => !isBuckyDropShippingProtection(item))
+
 export function buildShopOrderPayload(
   order: OrderForBuckyDrop,
   maps: VariantMapRow[],
@@ -73,7 +93,9 @@ export function buildShopOrderPayload(
   }
   const phone = a.phone || FALLBACK_SHIPPING_PHONE
   const byVariant = new Map(maps.map((m) => [m.variant_id, m]))
-  const items = order.items ?? []
+  // MUSE shipping protection is a service, never a supplier purchase line.
+  // Filter before SKU validation as well as before building productList.
+  const items = buckyDropPhysicalItems(order)
   const missing = items.filter((i) => !i.variant_id || !byVariant.has(i.variant_id))
   if (missing.length) {
     throw new MedusaError(
@@ -82,7 +104,7 @@ export function buildShopOrderPayload(
     )
   }
   if (!items.length) {
-    throw new MedusaError(MedusaError.Types.INVALID_DATA, `Order ${order.id} has no items`)
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, `Order ${order.id} has no physical items to send to BuckyDrop`)
   }
   // Never send a purchase order without a real quantity and price: fail instead of guessing.
   const lines = items.map((i) => {

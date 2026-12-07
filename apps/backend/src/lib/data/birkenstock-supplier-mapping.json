@@ -1,0 +1,85 @@
+{
+  "verified_date": "2026-12-07",
+  "products": [
+    {
+      "handle": "birkenstock-boston-soft-footbed-suede-faded-khaki",
+      "external_id": "SQUARESPACE-BIRKENSTOCK-67725684CE70DF2EEA75C66B",
+      "muse_sku_prefix": "MUSEBIRKSQUARESPACEBIRKENSTOCK67725684CE70DF2EEA75C66B",
+      "muse_sizes": [
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "item_id": "979409081161",
+      "platform": "ALIBABA",
+      "product_link": "https://detail.1688.com/offer/979409081161.html",
+      "colour": "Baotou milk camel color (suede) / 包头奶驼色（绒面）",
+      "version": null,
+      "cost_cny": 88.0,
+      "skus": {
+        "35": "6268937371059",
+        "36": "6268937371077",
+        "39": "6268937371095",
+        "37": "6104476169987",
+        "38": "6104476169825",
+        "50": "6268937371041",
+        "46": "6104476169951",
+        "47": "6104476169969",
+        "44": "6104476169915",
+        "45": "6104476169933",
+        "48": "6268937371005",
+        "49": "6268937371023",
+        "42": "6104476169879",
+        "43": "6104476169897",
+        "40": "6104476169843",
+        "41": "6104476169861"
+      }
+    },
+    {
+      "handle": "birkenstock-arizona-mocha-leather",
+      "external_id": "CUSTOMER-PHOTO-BIRKENSTOCK-ARIZONA-MOCHA-LEATHER-20260816",
+      "muse_sku_prefix": "MUSE-BIRK-ARIZONA-MOCHA-LEATHER-",
+      "muse_sizes": [
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "item_id": "7418417722",
+      "platform": "WD",
+      "product_link": "https://weidian.com/item.html?itemID=7418417722",
+      "colour": "Wine red",
+      "version": null,
+      "cost_cny": 90,
+      "skus": {
+        "35": "124617971247",
+        "36": "124617971249",
+        "37": "124617971251",
+        "38": "124617971253",
+        "39": "124617971255",
+        "40": "124617971257",
+        "41": "124617971259",
+        "42": "124617971261",
+        "43": "124617971263",
+        "44": "124617971265",
+        "45": "124617971267",
+        "46": "124617971269"
+      }
+    }
+  ]
+}
