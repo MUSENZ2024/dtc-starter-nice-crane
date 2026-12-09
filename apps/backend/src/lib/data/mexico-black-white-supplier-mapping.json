@@ -1,0 +1,51 @@
+{
+  "verified_date": "2026-12-10",
+  "item_id": "7711486239",
+  "product_link": "https://weidian.com/item.html?itemID=7711486239",
+  "expected_mapped_variants": 13,
+  "expected_unavailable_variants": 2,
+  "products": [
+    {
+      "handle": "asics-onitsuka-tiger-mexico-66-black-white",
+      "external_id": "1183C102-001",
+      "code": "1183C102-001",
+      "supplier_colour": "Black & White (Leather) / 黑白（真皮）",
+      "supplier_colour_id": "9736082870",
+      "cost_cny": 118.09,
+      "variant_skus": {
+        "36": "MUSEMEXICO661183C10200136",
+        "36.5": "MUSEMEXICO661183C102001365",
+        "37": "MUSEMEXICO661183C10200137",
+        "38": "MUSEMEXICO661183C10200138",
+        "38.5": "MUSEMEXICO661183C102001385",
+        "39": "MUSEMEXICO661183C10200139",
+        "40": "MUSEMEXICO661183C10200140",
+        "40.5": "MUSEMEXICO661183C102001405",
+        "41.5": "MUSEMEXICO661183C102001415",
+        "42": "MUSEMEXICO661183C10200142",
+        "42.5": "MUSEMEXICO661183C102001425",
+        "43.5": "MUSEMEXICO661183C102001435",
+        "44": "MUSEMEXICO661183C10200144",
+        "44.5": "MUSEMEXICO661183C102001445",
+        "45": "MUSEMEXICO661183C10200145"
+      },
+      "supplier_skus": {
+        "36": "128899631063",
+        "37": "128899631065",
+        "37.5": "128899631067",
+        "38": "128899631069",
+        "39": "128899631071",
+        "39.5": "128899631073",
+        "40": "128899631075",
+        "40.5": "128899631077",
+        "41.5": "128899631079",
+        "42": "128899631081",
+        "42.5": "128899631083",
+        "43.5": "128899631085",
+        "44": "128899631087",
+        "44.5": "128899631089",
+        "45": "128899631091"
+      }
+    }
+  ]
+}
