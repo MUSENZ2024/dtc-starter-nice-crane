@@ -1,7 +1,7 @@
 import source from "./data/birkenstock-supplier-mapping.json"
 
 export const BIRKENSTOCK_SUPPLIER_PRODUCTS = source.products
-export const BIRKENSTOCK_EXPECTED_VARIANTS = 22
+export const BIRKENSTOCK_EXPECTED_VARIANTS = source.products.reduce((total, p) => total + p.muse_sizes.length, 0)
 
 export type BirkenstockProduct = {
   id: string

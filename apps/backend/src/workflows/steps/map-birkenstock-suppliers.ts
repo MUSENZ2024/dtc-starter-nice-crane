@@ -16,7 +16,7 @@ export const prepareBirkenstockMappingsStep = createStep(
       entity: "product",
       fields: ["id", "handle", "external_id", "variants.id", "variants.title", "variants.sku"],
       filters: { handle: BIRKENSTOCK_SUPPLIER_PRODUCTS.map((p) => p.handle) },
-      pagination: { take: 2 },
+      pagination: { take: BIRKENSTOCK_SUPPLIER_PRODUCTS.length },
     })
     const rows = planBirkenstockMappings(data)
     const existing = await svc.listBuckyDropVariantMaps({ variant_id: rows.map((r) => r.variant_id) }, { take: 100 })

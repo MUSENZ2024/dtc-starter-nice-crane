@@ -4,7 +4,7 @@ import { BUCKYDROP_MODULE } from "../../../../modules/buckydrop"
 import type BuckyDropModuleService from "../../../../modules/buckydrop/service"
 import { planBirkenstockMappings, auditBirkenstockMappings, BIRKENSTOCK_SUPPLIER_PRODUCTS } from "../../../../lib/birkenstock-supplier-mapping"
 
-// Authenticated, read-only audit of the two merchant-selected Birkenstock colours.
+// Authenticated, read-only audit of the merchant-selected Birkenstock colours.
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const svc: BuckyDropModuleService = req.scope.resolve(BUCKYDROP_MODULE)
@@ -12,7 +12,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     entity: "product",
     fields: ["id", "handle", "external_id", "variants.id", "variants.title", "variants.sku"],
     filters: { handle: BIRKENSTOCK_SUPPLIER_PRODUCTS.map((p) => p.handle) },
-    pagination: { take: 2 },
+    pagination: { take: BIRKENSTOCK_SUPPLIER_PRODUCTS.length },
   })
   const rows = planBirkenstockMappings(data)
   const stored = await svc.listBuckyDropVariantMaps({ variant_id: rows.map((r) => r.variant_id) }, { take: 100 })

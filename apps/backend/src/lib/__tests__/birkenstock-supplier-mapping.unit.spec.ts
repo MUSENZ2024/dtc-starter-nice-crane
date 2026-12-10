@@ -4,7 +4,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => ({
 }))
 jest.mock("../../modules/buckydrop", () => ({ BUCKYDROP_MODULE: "buckydrop" }))
 
-import { BIRKENSTOCK_SUPPLIER_PRODUCTS, planBirkenstockMappings } from "../birkenstock-supplier-mapping"
+import { BIRKENSTOCK_SUPPLIER_PRODUCTS, BIRKENSTOCK_EXPECTED_VARIANTS, planBirkenstockMappings } from "../birkenstock-supplier-mapping"
 import { prepareBirkenstockMappingsStep, createBirkenstockMappingsStep, updateBirkenstockMappingsStep, verifyBirkenstockMappingsStep } from "../../workflows/steps/map-birkenstock-suppliers"
 import { GET } from "../../api/admin/buckydrop/birkenstock-mappings/route"
 
@@ -37,9 +37,9 @@ async function execute(context) {
   return { plan, created, updated, verified }
 }
 
-it("maps all 22 EU variants to the confirmed camel suede and wine-red supplier SKUs", () => {
+it("maps all selected EU variants to the confirmed camel suede and wine-red supplier SKUs", () => {
   const rows = planBirkenstockMappings(fixture().products)
-  expect(rows).toHaveLength(22)
+  expect(rows).toHaveLength(BIRKENSTOCK_EXPECTED_VARIANTS)
   expect(rows.find((r) => r.variant_id === "birkenstock-boston-soft-footbed-suede-faded-khaki-37")).toMatchObject({
     platform: "ALIBABA", spu_code: "979409081161", sku_code: "6104476169987", cost_cny: 88,
     supplier_attribute: "Baotou milk camel color (suede) / 包头奶驼色（绒面） / EU 37",
@@ -51,7 +51,7 @@ it("maps all 22 EU variants to the confirmed camel suede and wine-red supplier S
 
 it("does not include NZ-stock siblings and fails on changed product identities or sizes", () => {
   const { products } = fixture()
-  expect(planBirkenstockMappings([...products, { ...products[0], handle: `${products[0].handle}-eu37-nz-stock-clearance` }])).toHaveLength(22)
+  expect(planBirkenstockMappings([...products, { ...products[0], handle: `${products[0].handle}-eu37-nz-stock-clearance` }])).toHaveLength(BIRKENSTOCK_EXPECTED_VARIANTS)
   const wrong = structuredClone(products)
   wrong[0].variants[0].title = "36.5"
   expect(() => planBirkenstockMappings(wrong)).toThrow("Unsupported")
@@ -61,11 +61,11 @@ it("does not include NZ-stock siblings and fails on changed product identities o
 
 it("persists and audits every mapping and performs no writes on repeat runs", async () => {
   const { svc, context } = fixture()
-  expect((await execute(context)).verified.output).toMatchObject({ verified: true, matching_active: 22, created: 22, updated: 0 })
-  expect((await execute(context)).verified.output).toMatchObject({ verified: true, matching_active: 22, created: 0, updated: 0 })
+  expect((await execute(context)).verified.output).toMatchObject({ verified: true, matching_active: BIRKENSTOCK_EXPECTED_VARIANTS, created: BIRKENSTOCK_EXPECTED_VARIANTS, updated: 0 })
+  expect((await execute(context)).verified.output).toMatchObject({ verified: true, matching_active: BIRKENSTOCK_EXPECTED_VARIANTS, created: 0, updated: 0 })
   const json = jest.fn()
   await GET({ scope: context.container } as any, { json } as any)
-  expect(json.mock.calls[0][0]).toMatchObject({ verified: true, matching_active: 22 })
+  expect(json.mock.calls[0][0]).toMatchObject({ verified: true, matching_active: BIRKENSTOCK_EXPECTED_VARIANTS })
   expect(svc.createBuckyDropVariantMaps).toHaveBeenCalledTimes(1)
 })
 
@@ -81,4 +81,12 @@ it("detects incorrect readback and compensates both newly created and updated ro
   expect(saved.get(old.id)).toMatchObject(old)
   await create.compensate(first.created.compensation, context)
   expect(saved.size).toBe(0)
+})
+
+ it("maps Naples grey green one-to-one without sizing down", () => {
+  const rows = planBirkenstockMappings(fixture().products).filter(r=>r.spu_code === "1029694303241")
+  expect(rows).toHaveLength(11)
+  for (let size=35; size<=45; size++) {
+    expect(rows.find(r=>r.variant_id === `birkenstock-naples-wrapped-suede-leather-taupe-${size}`)).toMatchObject({sku_code:String(6043450640694+size-35),cost_cny:135,supplier_attribute:`Grey green / 灰绿色（手工缝线）偏大一码 / EU ${size}`,active:true})
+  }
 })

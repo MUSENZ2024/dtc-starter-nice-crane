@@ -1,5 +1,5 @@
 {
-  "verified_date": "2026-12-07",
+  "verified_date": "2026-12-11",
   "products": [
     {
       "handle": "birkenstock-boston-soft-footbed-suede-faded-khaki",
@@ -79,6 +79,43 @@
         "44": "124617971265",
         "45": "124617971267",
         "46": "124617971269"
+      }
+    },
+    {
+      "handle": "birkenstock-naples-wrapped-suede-leather-taupe",
+      "external_id": "SQUARESPACE-BIRKENSTOCK-676F710B1E075062689AE08B",
+      "muse_sku_prefix": "MUSEBIRKNAPLESTAUPE",
+      "muse_sizes": [
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "item_id": "1029694303241",
+      "platform": "ALIBABA",
+      "product_link": "https://detail.1688.com/offer/1029694303241.html",
+      "colour": "Grey green / 灰绿色（手工缝线）偏大一码",
+      "version": null,
+      "cost_cny": 135,
+      "skus": {
+        "35": "6043450640694",
+        "45": "6043450640704",
+        "43": "6043450640702",
+        "44": "6043450640703",
+        "41": "6043450640700",
+        "42": "6043450640701",
+        "40": "6043450640699",
+        "38": "6043450640697",
+        "39": "6043450640698",
+        "36": "6043450640695",
+        "37": "6043450640696"
       }
     }
   ]
