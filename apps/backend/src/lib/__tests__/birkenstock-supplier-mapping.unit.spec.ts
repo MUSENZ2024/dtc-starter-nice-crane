@@ -84,9 +84,21 @@ it("detects incorrect readback and compensates both newly created and updated ro
 })
 
  it("maps Naples grey green one-to-one without sizing down", () => {
-  const rows = planBirkenstockMappings(fixture().products).filter(r=>r.spu_code === "1029694303241")
+  const rows = planBirkenstockMappings(fixture().products).filter(r=>r.spu_code === "1049579242538")
   expect(rows).toHaveLength(11)
   for (let size=35; size<=45; size++) {
-    expect(rows.find(r=>r.variant_id === `birkenstock-naples-wrapped-suede-leather-taupe-${size}`)).toMatchObject({sku_code:String(6043450640694+size-35),cost_cny:135,supplier_attribute:`Grey green / 灰绿色（手工缝线）偏大一码 / EU ${size}`,active:true})
+    expect(rows.find(r=>r.variant_id === `birkenstock-naples-wrapped-suede-leather-taupe-${size}`)).toMatchObject({sku_code:{"45": "6081035309066", "40": "6081035309051", "41": "6081035309054", "42": "6081035309057", "43": "6081035309060", "44": "6081035309063", "35": "6081035309075", "36": "6081035309078", "37": "6081035309072", "38": "6081035309048", "39": "6081035309081"}[String(size)],cost_cny:130,supplier_attribute:`Grey green threaded / 灰绿穿线 / EU ${size}`,active:true})
   }
+})
+
+it("replaces all Naples mappings from the old supplier and can restore them on rollback", async () => {
+ const {saved,context} = fixture()
+ await execute(context)
+ const oldRows = [...saved.values()].filter(r=>r.spu_code === "1049579242538").map(r=>({...r,spu_code:"1029694303241",sku_code:"old-"+r.variant_id,product_link:"https://detail.1688.com/offer/1029694303241.html",supplier_attribute:"old grey green",cost_cny:135}))
+ oldRows.forEach(r=>saved.set(r.id,r))
+ const result = await execute(context)
+ expect(result.verified.output).toMatchObject({verified:true,matching_active:33,created:0,updated:11})
+ for(const old of oldRows) expect(saved.get(old.id)).toMatchObject({spu_code:"1049579242538",product_link:"https://detail.1688.com/offer/1049579242538.html",cost_cny:130,active:true})
+ await update.compensate(result.updated.compensation,context)
+ for(const old of oldRows) expect(saved.get(old.id)).toEqual(old)
 })
