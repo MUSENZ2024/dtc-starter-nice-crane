@@ -19,6 +19,7 @@ const preferences: Array<[MarketingPreference, string]> = [
 
 export default function NewsletterForm({ source, compact = false }: Props) {
   const params = useParams<{ countryCode?: string }>()
+  const [firstName, setFirstName] = useState("")
   const [email, setEmail] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "duplicate" | "error">("idle")
   const [preference, setPreference] = useState<MarketingPreference>("everything")
@@ -29,6 +30,7 @@ export default function NewsletterForm({ source, compact = false }: Props) {
     try {
       const response = await subscribeToMarketing({
         email,
+        firstName,
         preference,
         source,
         countryCode: params.countryCode || "nz",
@@ -45,6 +47,7 @@ export default function NewsletterForm({ source, compact = false }: Props) {
     try {
       await subscribeToMarketing({
         email,
+        firstName,
         preference: value,
         source,
         countryCode: params.countryCode || "nz",
@@ -57,6 +60,18 @@ export default function NewsletterForm({ source, compact = false }: Props) {
   return (
     <form onSubmit={submit} className="flex w-full max-w-[560px] flex-col gap-3" aria-live="polite">
       <div className="flex flex-col gap-2 xsmall:flex-row">
+        <label className="sr-only" htmlFor={`${source}-first-name`}>First name</label>
+        <input
+          id={`${source}-first-name`}
+          type="text"
+          autoComplete="given-name"
+          required
+          maxLength={80}
+          value={firstName}
+          onChange={(event) => setFirstName(event.target.value)}
+          placeholder="First name"
+          className="min-h-12 min-w-0 flex-1 rounded-[8px] border border-white/[0.12] bg-white/[0.06] px-4 text-[16px] text-white outline-none placeholder:text-white/35 focus:border-muse-yellow"
+        />
         <label className="sr-only" htmlFor={`${source}-email`}>Email address</label>
         <input
           id={`${source}-email`}
