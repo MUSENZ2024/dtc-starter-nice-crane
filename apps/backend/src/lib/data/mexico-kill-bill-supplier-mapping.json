@@ -1,0 +1,51 @@
+{
+  "verified_date": "2026-12-15",
+  "item_id": "7729778341",
+  "product_link": "https://weidian.com/item.html?itemID=7729778341",
+  "expected_mapped_variants": 13,
+  "expected_unavailable_variants": 2,
+  "products": [
+    {
+      "handle": "asics-onitsuka-tiger-mexico-66-kill-bill",
+      "external_id": "DL408-0490",
+      "code": "DL408-0490",
+      "supplier_colour": "Yellow/Black / \u9ec4\u8272/\u9ed1\u8272",
+      "supplier_colour_id": "9747437389",
+      "cost_cny": 90,
+      "variant_skus": {
+        "36": "MUSEMEXICO66DL408049036",
+        "36.5": "MUSEMEXICO66DL4080490365",
+        "37": "MUSEMEXICO66DL408049037",
+        "38": "MUSEMEXICO66DL408049038",
+        "38.5": "MUSEMEXICO66DL4080490385",
+        "39": "MUSEMEXICO66DL408049039",
+        "40": "MUSEMEXICO66DL408049040",
+        "40.5": "MUSEMEXICO66DL4080490405",
+        "41.5": "MUSEMEXICO66DL4080490415",
+        "42": "MUSEMEXICO66DL408049042",
+        "42.5": "MUSEMEXICO66DL4080490425",
+        "43.5": "MUSEMEXICO66DL4080490435",
+        "44": "MUSEMEXICO66DL408049044",
+        "44.5": "MUSEMEXICO66DL4080490445",
+        "45": "MUSEMEXICO66DL408049045"
+      },
+      "supplier_skus": {
+        "36": "129447600695",
+        "37": "129447600697",
+        "37.5": "129447600699",
+        "38": "129447600701",
+        "39": "129447600703",
+        "39.5": "129447600705",
+        "40": "129447600707",
+        "40.5": "129447600709",
+        "41.5": "129447600711",
+        "42": "129447600713",
+        "42.5": "129447600715",
+        "43.5": "129447600717",
+        "44": "129447600719",
+        "44.5": "129447600721",
+        "45": "129447600723"
+      }
+    }
+  ]
+}

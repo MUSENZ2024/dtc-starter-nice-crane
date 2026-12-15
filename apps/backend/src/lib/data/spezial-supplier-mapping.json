@@ -1,0 +1,49 @@
+{
+  "verified_date": "2026-12-15",
+  "item_id": "7313010739",
+  "product_link": "https://weidian.com/item.html?itemID=7313010739",
+  "expected_mapped_variants": 14,
+  "expected_unavailable_variants": 1,
+  "products": [
+    {
+      "handle": "adidas-handball-spezial-earth-strata-gum",
+      "external_id": "YUPADIDAS-IF6490-HANDBALL-SPEZIAL",
+      "code": "IF6490",
+      "supplier_colour": "Earth Strata Gum / IF6490 (single supplier option)",
+      "cost_cny": 158,
+      "variant_skus": {
+        "M 3.5 / W 5": "MUSEADIDASIF6490M45W55",
+        "M 4 / W 5.5": "MUSEADIDASIF6490M5W6",
+        "M 5 / W 6.5": "MUSEADIDASIF6490M6W7",
+        "M 5.5 / W 7": "MUSEADIDASIF6490M65W75",
+        "M 6 / W 7.5": "MUSEADIDASIF6490M7W8",
+        "M 6.5 / W 8": "MUSEADIDASIF6490M75W85",
+        "M 8 / W 9.5": "MUSEADIDASIF6490M9W10",
+        "M 8.5 / W 10": "MUSEADIDASIF6490M95W105",
+        "M 9 / W 10.5": "MUSEADIDASIF6490M10W11",
+        "M 9.5 / W 11": "MUSEADIDASIF6490M105W115",
+        "M 10 / W 11.5": "MUSEADIDASIF6490M11W12",
+        "M 4.5 / W 6": "MUSEADIDASIF6490M55W65",
+        "M 7 / W 8.5": "MUSEADIDASIF6490M8W9",
+        "M 7.5 / W 9": "MUSEADIDASIF6490M85W95",
+        "M 11 / W 12.5": "MUSEADIDASIF6490M12W13"
+      },
+      "supplier_skus": {
+        "36": "124405576373",
+        "36.5": "124405576375",
+        "37": "124405576377",
+        "38": "124405576379",
+        "38.5": "124405576381",
+        "39": "124405576383",
+        "40": "124405576385",
+        "40.5": "124405740372",
+        "41": "124405740374",
+        "42": "124405740376",
+        "42.5": "124405740378",
+        "43": "124405740380",
+        "44": "124405740382",
+        "45": "124405740384"
+      }
+    }
+  ]
+}
