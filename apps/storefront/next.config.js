@@ -13,8 +13,8 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
-  // Bound shared-page freshness; don't advertise Next's default year-long
-  // stale-while-revalidate window to the storefront CDN.
+  // Bound standard Next.js cache expiry. Medusa Cloud's adapter can rewrite
+  // the hosted CDN headers; verify those separately after deployment.
   expireTime: 60,
   logging: {
     fetches: {

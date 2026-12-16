@@ -23,6 +23,7 @@ function CartMismatchBanner(props: {
       setActionText("Transferring..")
 
       await transferCart()
+      window.dispatchEvent(new Event("muse:cart-updated"))
     } catch {
       setActionText("Run transfer again")
       setIsPending(false)
