@@ -18,6 +18,8 @@ coverage
 
 # Next.js
 **/.next/
+apps/storefront/public/images/prebuilt/
+apps/storefront/src/lib/images/generated.json
 **/out/
 
 # Production

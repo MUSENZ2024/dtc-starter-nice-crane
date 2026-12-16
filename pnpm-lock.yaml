@@ -159,6 +159,9 @@ importers:
       '@medusajs/ui-preset':
         specifier: 2.23.1
         version: 2.23.1(tailwindcss@3.4.19(yaml@2.9.0))
+      '@next/env':
+        specifier: 15.5.28
+        version: 15.5.28
       '@radix-ui/react-accordion':
         specifier: ^1.2.3
         version: 1.2.12(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -201,6 +204,9 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
       stripe:
         specifier: 19.1.0
         version: 19.1.0(@types/node@20.19.25)
