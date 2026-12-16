@@ -2,6 +2,9 @@ import { retrieveCustomer } from "@lib/data/customer"
 // TODO: Re-add Toaster component when needed
 import AccountLayout from "@modules/account/templates/account-layout"
 
+// Account pages always render for the current shopper.
+export const dynamic = "force-dynamic"
+
 export default async function AccountPageLayout({
   dashboard,
   login,

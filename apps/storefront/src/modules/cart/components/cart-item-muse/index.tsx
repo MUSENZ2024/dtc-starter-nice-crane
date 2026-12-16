@@ -92,6 +92,7 @@ export default function CartItemMuse({ item, currencyCode }: Props) {
     startTransition(async () => {
       try {
         await updateLineItem({ lineId: item.id, quantity: next })
+        window.dispatchEvent(new Event("muse:cart-updated"))
         router.refresh()
       } catch (err) {
         setDisplayQuantity(item.quantity)
@@ -113,6 +114,7 @@ export default function CartItemMuse({ item, currencyCode }: Props) {
     startTransition(async () => {
       try {
         await deleteLineItem(item.id)
+        window.dispatchEvent(new Event("muse:cart-updated"))
         router.refresh()
       } catch (err) {
         setRemoving(false)

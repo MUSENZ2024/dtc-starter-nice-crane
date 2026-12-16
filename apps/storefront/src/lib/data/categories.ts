@@ -1,4 +1,4 @@
-import { sdk } from "@lib/config"
+import { publicSdk as sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 
 const CATEGORY_LIST_FIELDS =

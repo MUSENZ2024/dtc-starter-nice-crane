@@ -1,63 +1,22 @@
-import { retrieveCartForRender as retrieveCart } from "@lib/data/cart-for-render"
-import { PRODUCT_CANDIDATE_FIELDS } from "@lib/data/product-fields"
-import { listProducts } from "@lib/data/products"
-import { getRecommendedProducts } from "@lib/util/product-recommendations"
-import { HttpTypes } from "@medusajs/types"
+"use client"
+
+import { useEffect, useState } from "react"
+
+import { useStorefrontSession } from "@lib/context/storefront-session-context"
 import CartDrawer from "./index"
 
-export default async function CartDrawerWrapper() {
-  const cart = await retrieveCart().catch(() => null)
-  const countryCode =
-    cart?.shipping_address?.country_code ??
-    cart?.region?.countries?.[0]?.iso_2 ??
-    "nz"
-  const cartProductIds = new Set(
-    cart?.items?.map((item) => item.product_id).filter(Boolean)
-  )
-  const addonProducts = cart?.items?.length
-    ? await listProducts({
-        countryCode,
-        queryParams: { fields: PRODUCT_CANDIDATE_FIELDS, limit: 8 },
-        // Drawer recommendations don't need live-to-the-second catalogue
-        // data. This wrapper re-renders on every cart mutation (add,
-        // update, remove), so fetching fresh every time was a major source
-        // of add-to-cart latency.
-        revalidateSeconds: 60,
-      })
-        .then(({ response }) => {
-          const productsById = new Map(
-            response.products.map((product) => [product.id, product])
-          )
-          const sourceProducts =
-            cart.items
-              ?.map((item) => {
-                if (item.product_id && productsById.has(item.product_id)) {
-                  return productsById.get(item.product_id)
-                }
-
-                return (item.product ??
-                  item.variant?.product) as HttpTypes.StoreProduct | undefined
-              })
-              .filter(
-                (product): product is HttpTypes.StoreProduct => Boolean(product)
-              ) ?? []
-
-          return getRecommendedProducts({
-            sourceProducts,
-            candidates: response.products,
-            excludeProductIds: cartProductIds,
-            cartSubtotal: cart.subtotal ?? cart.item_subtotal ?? 0,
-            limit: 2,
-          })
-        })
-        .catch(() => [])
-    : []
-
+export default function CartDrawerWrapper() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const hydratedSession = useStorefrontSession()
+  // A deferred boundary may hydrate after the session request completes.
+  // Its first browser render must still match the anonymous server markup.
+  const session = mounted ? hydratedSession : null
   return (
     <CartDrawer
-      cart={cart}
-      addonProducts={addonProducts}
-      countryCode={countryCode}
+      cart={session?.cart ?? null}
+      addonProducts={session?.addonProducts ?? []}
+      countryCode={session?.countryCode ?? "nz"}
     />
   )
 }

@@ -304,6 +304,7 @@ export default function CartDrawer({
         onError?.()
         setCartError("Your bag could not be updated. Please try again.")
       } finally {
+        window.dispatchEvent(new Event("muse:cart-updated"))
         router.refresh()
       }
     })
@@ -343,7 +344,8 @@ export default function CartDrawer({
         countryCode,
       })
       setSavedToast(null)
-      router.refresh()
+      window.dispatchEvent(new Event("muse:cart-updated"))
+        router.refresh()
     })
   }
 
@@ -388,7 +390,8 @@ export default function CartDrawer({
 
       setDiscountCode("")
       setDiscountOpen(false)
-      router.refresh()
+      window.dispatchEvent(new Event("muse:cart-updated"))
+        router.refresh()
     })
   }
 

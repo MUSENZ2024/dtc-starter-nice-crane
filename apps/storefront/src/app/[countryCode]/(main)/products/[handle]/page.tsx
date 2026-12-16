@@ -4,9 +4,8 @@ import { notFound } from "next/navigation"
 import { cache } from "react"
 import { PRODUCT_DETAIL_FIELDS } from "@lib/data/product-fields"
 import { listProducts } from "@lib/data/products"
-import { getRegion, listRegions } from "@lib/data/regions"
+import { getRegion } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
-import { HttpTypes } from "@medusajs/types"
 import { getBaseURL } from "@lib/util/env"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { getFulfilmentState } from "@lib/util/fulfilment-state"
@@ -14,7 +13,6 @@ import MetaViewContentTracker from "@modules/analytics/components/meta-view-cont
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
-  searchParams: Promise<{ v_id?: string }>
 }
 
 const getProductByHandle = cache(async (countryCode: string, handle: string) =>
@@ -24,63 +22,13 @@ const getProductByHandle = cache(async (countryCode: string, handle: string) =>
   }).then(({ response }) => response.products[0])
 )
 
+// Generate on demand, then refresh at most once a minute. No catalogue-wide build crawl.
+// Fail closed if a future change introduces cookies or uncached reads.
+export const dynamic = "error"
+export const dynamicParams = true
+export const revalidate = 60
 export async function generateStaticParams() {
-  try {
-    const countryCodes = await listRegions().then((regions) =>
-      regions?.map((r) => r.countries?.map((c) => c.iso_2)).flat()
-    )
-
-    if (!countryCodes) {
-      return []
-    }
-
-    const promises = countryCodes.map(async (country) => {
-      const { response } = await listProducts({
-        countryCode: country,
-        queryParams: { limit: 100, fields: "handle" },
-      })
-
-      return {
-        country,
-        products: response.products,
-      }
-    })
-
-    const countryProducts = await Promise.all(promises)
-
-    return countryProducts
-      .flatMap((countryData) =>
-        countryData.products.map((product) => ({
-          countryCode: countryData.country,
-          handle: product.handle,
-        }))
-      )
-      .filter((param) => param.handle)
-  } catch (error) {
-    console.error(
-      `Failed to generate static paths for product pages: ${
-        error instanceof Error ? error.message : "Unknown error"
-      }.`
-    )
-    return []
-  }
-}
-
-function getImagesForVariant(
-  product: HttpTypes.StoreProduct,
-  selectedVariantId?: string
-) {
-  if (!selectedVariantId || !product.variants) {
-    return product.images
-  }
-
-  const variant = product.variants!.find((v) => v.id === selectedVariantId)
-  if (!variant || !variant.images?.length) {
-    return product.images
-  }
-
-  const imageIdsMap = new Map(variant.images!.map((i) => [i.id, true]))
-  return product.images?.filter((i) => imageIdsMap.has(i.id)) ?? null
+  return []
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -140,9 +88,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ProductPage(props: Props) {
   const params = await props.params
   const region = await getRegion(params.countryCode)
-  const searchParams = await props.searchParams
-
-  const selectedVariantId = searchParams.v_id
 
   if (!region) {
     notFound()
@@ -160,7 +105,7 @@ export default async function ProductPage(props: Props) {
     : undefined
   const displayProduct = bostonColours?.find(colour => colour.product?.id === pricedProduct.id)?.product ?? pricedProduct
 
-  const images = getImagesForVariant(pricedProduct, selectedVariantId)
+  const images = pricedProduct.images
   const galleryImages = images?.length
     ? images
     : pricedProduct.thumbnail

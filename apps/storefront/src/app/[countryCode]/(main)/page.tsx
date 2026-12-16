@@ -29,6 +29,7 @@ import RealProofSection from "./real-proof-section"
 import OpenMarketingDialogButton from "@modules/marketing/components/open-marketing-dialog-button"
 import { getBaseURL } from "@lib/util/env"
 
+export const revalidate = 60
 export const metadata: Metadata = {
   title: "Affordable Sneakers, Shoes & Streetwear",
   description:
@@ -211,7 +212,7 @@ export default async function Home(props: Props) {
         fields:
           "id,title,handle,thumbnail,*images,*collection,*type,*options,*variants.options,*tags,+metadata,*variants.calculated_price",
       },
-      revalidateSeconds: 300,
+      revalidateSeconds: 60,
     })
       .then(({ response }) => response.products)
       .then((products) => (bestSellerTag ? products : []))
@@ -226,7 +227,7 @@ export default async function Home(props: Props) {
             fields:
               "id,title,handle,thumbnail,*images,*collection,*type,*options,*variants.options,*tags,+metadata,*variants.calculated_price",
           },
-          revalidateSeconds: 300,
+          revalidateSeconds: 60,
         })
           .then(({ response }) => response.products)
           .catch(() => [])
@@ -241,7 +242,7 @@ export default async function Home(props: Props) {
             fields:
               "id,title,handle,thumbnail,*images,*collection,*type,*options,*variants.options,*tags,+metadata,*variants.calculated_price",
           },
-          revalidateSeconds: 300,
+          revalidateSeconds: 60,
         })
           .then(({ response }) => response.products)
           .catch(() => [])
@@ -253,7 +254,7 @@ export default async function Home(props: Props) {
         handle: FEATURED_BLACK_NUPTSE_HANDLE,
         fields: "id,title,handle,thumbnail,*images,*variants.calculated_price",
       },
-      revalidateSeconds: 300,
+      revalidateSeconds: 60,
     })
       .then(({ response }) => response.products)
       .catch(() => []),
@@ -264,7 +265,7 @@ export default async function Home(props: Props) {
         q: "nuptse",
         fields: "id,title,handle,thumbnail",
       },
-      revalidateSeconds: 300,
+      revalidateSeconds: 60,
     })
       .then(({ response }) => response.products)
       .catch(() => []),

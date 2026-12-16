@@ -33,6 +33,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl, 308)
   }
 
+  // Product URLs have their own public route so newly added handles can use
+  // on-demand ISR without a locale rewrite hiding the manifest route match.
+  if (firstSegment === "products" && segments.length > 1) {
+    return NextResponse.next()
+  }
+
   const rewriteUrl = request.nextUrl.clone()
   rewriteUrl.pathname = `/${INTERNAL_COUNTRY_CODE}${request.nextUrl.pathname}`
 

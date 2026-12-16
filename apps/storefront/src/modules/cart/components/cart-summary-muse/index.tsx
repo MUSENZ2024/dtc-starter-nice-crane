@@ -54,7 +54,8 @@ export default function CartSummaryMuse({ cart }: Props) {
 
       setDiscountOpen(false)
       setDiscountCode("")
-      router.refresh()
+      window.dispatchEvent(new Event("muse:cart-updated"))
+        router.refresh()
     })
   }
 

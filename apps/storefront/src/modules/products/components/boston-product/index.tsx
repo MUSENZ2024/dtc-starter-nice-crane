@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import optimizedImages from "@modules/products/data/boston-optimized-images.json"
 import BostonDuoBuilder, { BostonOfferSwitch } from "./duo-builder"
 import { HttpTypes } from "@medusajs/types"
@@ -62,7 +62,7 @@ export default function BostonProduct({ colours, region, initialProductId }: { c
       </div>
       <div>
 
-        {product ? <ProductActions
+        {product ? <Suspense fallback={<h1 className="text-2xl font-bold">{product.title}</h1>}><ProductActions
           product={product} region={region} productDetailsDefaultOpen={false}
           colourSelector={colourSelector}
           offerPrice={duo ? 270 : undefined}
@@ -70,7 +70,7 @@ export default function BostonProduct({ colours, region, initialProductId }: { c
             <BostonOfferSwitch duo={duo} onChange={setDuo} />
             <BostonDuoBuilder fitGuidance={fitGuidance} colours={colours} initialColour={selected} onPreviewColour={setSelected} />
           </> : undefined}
-        /> : <>{colourSelector}<p className="text-sm text-[#555]">Choose another colour to view available sizes.</p></>}
+        /></Suspense> : <>{colourSelector}<p className="text-sm text-[#555]">Choose another colour to view available sizes.</p></>}
       </div>
     </div>
   </section>

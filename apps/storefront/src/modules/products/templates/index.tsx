@@ -3,6 +3,7 @@ import React from "react"
 import BostonProduct, { BostonColour } from "@modules/products/components/boston-product"
 
 import ImageGallery from "@modules/products/components/image-gallery"
+import VariantImageGallery from "@modules/products/components/variant-image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
 import { notFound } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
@@ -95,7 +96,8 @@ const ProductTemplate = async ({
       {bostonColours ? <BostonProduct key={product.id} colours={bostonColours} region={region} initialProductId={product.id} /> : (
       <section className="muse-product-layout mx-auto grid min-w-0 max-w-[1440px] gap-7 px-[18px] py-4 pb-20 small:grid-cols-[1.5fr_1fr] small:gap-10 small:px-8 small:py-6 small:pb-[72px]">
         <div className="min-w-0 small:sticky small:top-28 small:self-start">
-          <ImageGallery
+          <React.Suspense fallback={<ImageGallery images={images} fulfilment={fulfilment} outOfStock={outOfStock} productTitle={product.title} />}><VariantImageGallery
+            variants={product.variants ?? []}
             images={images}
             fulfilment={fulfilment}
             outOfStock={outOfStock}
@@ -105,13 +107,13 @@ const ProductTemplate = async ({
                 | Record<string, string>
                 | undefined) ?? undefined
             }
-          />
+          /></React.Suspense>
         </div>
-          <ProductActions
+          <React.Suspense fallback={<div><h1 className="text-2xl font-bold">{product.title}</h1><p className="mt-4 text-xl font-bold">{cheapestPrice?.calculated_price}</p></div>}><ProductActions
             product={product}
             region={region}
             campaignWinterSeason={Boolean(campaignProducts)}
-          />
+          /></React.Suspense>
       </section>
       )}
 

@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@lib/config"
+import { publicSdk as sdk } from "@lib/config"
 import { normalizeCatalogueHandle } from "@lib/util/collection-destinations"
 import { HttpTypes } from "@medusajs/types"
 

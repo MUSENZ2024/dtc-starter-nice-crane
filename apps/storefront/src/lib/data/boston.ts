@@ -25,7 +25,7 @@ export function isStandardBoston(product: HttpTypes.StoreProduct) {
 }
 
 export const getBostonColours = cache(async (countryCode: string) => {
-  const { response } = await listProducts({ countryCode, queryParams: { handle: BOSTON_COLOURS.map((colour) => colour.handle), limit: BOSTON_COLOURS.length, fields: `${PRODUCT_DETAIL_FIELDS.replace(",*variants.images", "")},+variants.title` } })
+  const { response } = await listProducts({ countryCode, queryParams: { handle: BOSTON_COLOURS.map((colour) => colour.handle), limit: BOSTON_COLOURS.length, fields: `${PRODUCT_DETAIL_FIELDS.replace(",variants.images.id", "")},+variants.title` } })
   return BOSTON_COLOURS.map((colour) => ({ ...colour, product: (() => {
     const product = response.products.find((product) => product.handle === colour.handle && getFulfilmentState(product).kind === "standard-delivery")
     if (!product) return undefined

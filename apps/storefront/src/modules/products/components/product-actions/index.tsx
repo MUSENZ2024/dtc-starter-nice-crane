@@ -683,7 +683,7 @@ export default function ProductActions({
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const countryCode = useParams().countryCode as string
+  const countryCode = (useParams().countryCode as string | undefined) ?? "nz"
   const {
     openDrawer,
     beginCartMutation,
@@ -698,8 +698,13 @@ export default function ProductActions({
   const isEditingLine = Boolean(editLineId)
 
   const [options, setOptions] = useState<Record<string, string | undefined>>(
-    () => makeDefaultOptions(product),
+    () => {
+      const variantId = searchParams.get("edit_variant_id") ?? searchParams.get("v_id")
+      const variant = product.variants?.find(candidate => candidate.id === variantId)
+      return variant ? getOptionKeymap(variant.options) : makeDefaultOptions(product)
+    },
   )
+  const optionSource = useRef(`${product.id}:${searchParams.toString()}`)
   const [isAdding, setIsAdding] = useState(false)
   const [addedToCart, setAddedToCart] = useState(false)
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
@@ -1013,6 +1018,13 @@ export default function ProductActions({
       : "US sizing · Size guide"
 
   useEffect(() => {
+    const source = `${product.id}:${searchParams.toString()}`
+    if (optionSource.current !== source) {
+      // The URL-to-options effect above schedules a state update. Wait for
+      // that render before writing options back, preserving variant/edit links.
+      optionSource.current = source
+      return
+    }
     const params = new URLSearchParams(searchParams.toString())
     const value = isValidVariant ? selectedVariant?.id : null
 
@@ -1030,7 +1042,7 @@ export default function ProductActions({
     router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
       scroll: false,
     })
-  }, [isValidVariant, pathname, router, searchParams, selectedVariant])
+  }, [isValidVariant, pathname, product.id, router, searchParams, selectedVariant])
 
   const setOptionValue = (optionId: string, value: string) => {
     setOptions((current) => ({ ...current, [optionId]: value }))

@@ -29,7 +29,7 @@ function load(file) {
   if (modules.has(file)) return modules.get(file).exports
   const module = {exports:{}}; modules.set(file,module)
   const localRequire = name => {
-    if (name === '@lib/config' || name === './config') return {sdk}
+    if (name === '@lib/config' || name === './config') return {sdk, publicSdk: sdk}
     if (name === './cookies') return {getAuthHeaders: async()=>({})}
     if (name === './regions') return {getRegion: async()=>({id:'reg_nz'}), retrieveRegion: async()=>({id:'reg_nz'})}
     if (name.includes('fulfilment-state')) return {getFulfilmentState: p=>({kind:p.collection?.id==='nz'?'nz-stock':'standard-delivery'})}

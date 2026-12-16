@@ -68,7 +68,8 @@ function AddonCard({
         value: cheapestPrice?.calculated_price_number ?? 0,
       })
       setAdded(true)
-      router.refresh()
+      window.dispatchEvent(new Event("muse:cart-updated"))
+        router.refresh()
       window.setTimeout(() => setAdded(false), 2000)
     })
   }

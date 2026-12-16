@@ -1,4 +1,3 @@
-import { retrieveCartForRender as retrieveCart } from "@lib/data/cart-for-render"
 import { PRODUCT_CANDIDATE_FIELDS } from "@lib/data/product-fields"
 import { listProducts } from "@lib/data/products"
 import { getFulfilmentState } from "@lib/util/fulfilment-state"
@@ -15,7 +14,6 @@ type Props = {
   countryCode: string
 }
 
-const FREE_SHIPPING_THRESHOLD = 200
 const CANDIDATE_PAGE_SIZE = 50
 const CANDIDATE_HYDRATION_LIMIT = 32
 const RECOMMENDATION_INDEX_FIELDS =
@@ -30,7 +28,7 @@ const listRecommendationIndex = async (countryCode: string) => {
   const firstPage = await listProducts({
     countryCode,
     queryParams,
-    revalidateSeconds: 300,
+    revalidateSeconds: 60,
   })
   const pageCount = Math.ceil(
     firstPage.response.count / CANDIDATE_PAGE_SIZE
@@ -41,7 +39,7 @@ const listRecommendationIndex = async (countryCode: string) => {
         countryCode,
         pageParam: index + 2,
         queryParams,
-        revalidateSeconds: 300,
+        revalidateSeconds: 60,
       }).then(({ response }) => response.products)
     )
   )
@@ -50,15 +48,10 @@ const listRecommendationIndex = async (countryCode: string) => {
 }
 
 export default async function CompleteTheFit({ product, countryCode }: Props) {
-  const [productsResponse, cart] = await Promise.all([
-    listRecommendationIndex(countryCode).catch(() => []),
-    retrieveCart().catch(() => null),
-  ])
-  const cartSubtotal = cart?.subtotal ?? 0
-  const cartGap =
-    cartSubtotal > 0
-      ? Math.max(0, FREE_SHIPPING_THRESHOLD - cartSubtotal)
-      : null
+  const productsResponse = await listRecommendationIndex(countryCode).catch(() => [])
+  // Cart-specific shipping messaging hydrates from the private session in the browser.
+  const cartSubtotal = 0
+  const cartGap = null
 
   const candidatePool = getRecommendationCandidatePool({
     sourceProducts: [product],
@@ -75,7 +68,7 @@ export default async function CompleteTheFit({ product, countryCode }: Props) {
           id: candidatePool.map((candidate) => candidate.id),
           limit: CANDIDATE_HYDRATION_LIMIT,
         },
-        revalidateSeconds: 300,
+        revalidateSeconds: 60,
       })
         .then(({ response }) => response.products)
         .catch(() => [])

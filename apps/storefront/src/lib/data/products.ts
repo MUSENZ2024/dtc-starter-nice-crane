@@ -1,12 +1,11 @@
 "use server"
 
-import { sdk } from "@lib/config"
+import { publicSdk as sdk } from "@lib/config"
 import { getFulfilmentState } from "@lib/util/fulfilment-state"
 import { isProductOutOfStock } from "@lib/util/product-availability"
 import { sortProducts } from "@lib/util/sort-products"
 import { HttpTypes } from "@medusajs/types"
 import { ProductFilterParams, SortOptions } from "./products.types"
-import { getAuthHeaders } from "./cookies"
 import { PRODUCT_CANDIDATE_FIELDS, PRODUCT_LIST_FIELDS } from "./product-fields"
 import { getRegion, retrieveRegion } from "./regions"
 import { normalizeProductQuery, searchAllProductIds, searchProductIndex } from "@lib/search"
@@ -48,9 +47,7 @@ const isStorefrontDiscoverableProduct = (product: HttpTypes.StoreProduct) => {
 }
 
 export const retrieveShippingProtectionVariantId = async () => {
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
+  const headers = {}
   const { products } = await sdk.client.fetch<{
     products: HttpTypes.StoreProduct[]
   }>("/store/products", {
@@ -133,9 +130,7 @@ export const listProducts = async ({
       : await retrieveRegion(regionId!)
   }
 
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
+  const headers = {}
 
   const next = {
     revalidate: revalidateSeconds ?? DEFAULT_PRODUCT_REVALIDATE_SECONDS,
@@ -162,7 +157,9 @@ export const listProducts = async ({
   // cache-entry limit even at 32 products. Keep each cache entry page-sized;
   // lightweight identity indexes retain their single large request.
   const requestOffset = queryParams?.offset ?? offset
-  const batchSize = 12
+  // Detail variants repeat image references and can exceed the 2 MB fetch-cache
+  // limit even for seven products. Keep detail requests small and cacheable.
+  const batchSize = fields.includes("description") ? 2 : 12
   const result = !identityOnly && limit > batchSize
     ? Promise.all(
         Array.from({ length: Math.ceil(limit / batchSize) }, (_, index) =>

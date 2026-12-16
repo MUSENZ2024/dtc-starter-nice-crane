@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@lib/config"
+import { publicSdk as sdk } from "@lib/config"
 
 export type StoreReview = {
   id: string
