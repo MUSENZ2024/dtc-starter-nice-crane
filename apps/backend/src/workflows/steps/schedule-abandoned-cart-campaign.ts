@@ -1,3 +1,4 @@
+import { assignRecovery, cartReference } from "../../lib/cart-recovery-policy"
 import { MARKETING_MODULE } from "../../modules/marketing"
 import MarketingModuleService from "../../modules/marketing/service"
 import { getRecoveryConfiguration } from "../../lib/recovery-configuration"
@@ -25,6 +26,9 @@ export const scheduleAbandonedCartCampaignStep = createStep(
     );
     const marketing: MarketingModuleService = container.resolve(MARKETING_MODULE)
     const configuration = await getRecoveryConfiguration(marketing)
+    const assignment = assignRecovery(snapshot.email)
+    const detectedAt = new Date()
+    const firstAt = new Date(Math.max(detectedAt.getTime(), new Date(snapshot.updated_at).getTime() + assignment.timing_minutes * 60000))
     const existing = await service.listAbandonedCartCampaigns(
       { cart_id: snapshot.cart_id },
       { take: 1 },
@@ -45,7 +49,7 @@ export const scheduleAbandonedCartCampaignStep = createStep(
           item_count: snapshot.item_count,
           free_shipping_qualified: snapshot.free_shipping_qualified,
           free_shipping_remaining: snapshot.free_shipping_remaining,
-          snapshot: { ...snapshot, recovery_configuration: (existing[0].snapshot as any)?.recovery_configuration || configuration },
+          snapshot: { ...((existing[0].snapshot || {}) as Record<string, unknown>), ...snapshot, recovery_assignment: (existing[0].snapshot as any)?.recovery_assignment, recovery_configuration: (existing[0].snapshot as any)?.recovery_configuration || configuration },
         });
         return new StepResponse(
           { campaign, created: false },
@@ -74,14 +78,10 @@ export const scheduleAbandonedCartCampaignStep = createStep(
       free_shipping_qualified: snapshot.free_shipping_qualified,
       free_shipping_remaining: snapshot.free_shipping_remaining,
       last_email_status: "scheduled",
-      snapshot: { ...snapshot, recovery_configuration: configuration },
+      snapshot: { ...snapshot, recovery_assignment: assignment, recovery_configuration: configuration },
     });
 
-    // The job only creates a campaign after the cart has already been inactive
-    // for an hour. Schedule the sequence from detection time so an older cart
-    // can't receive every overdue message in the same job run.
-    const detectedAt = new Date().toISOString();
-    const schedule = configuration.steps.map((step) => ({ sequence: step.sequence as 1|2|3, hours: step.delay_hours, subject: step.subject }));
+    const schedule = configuration.steps.map(step => ({ sequence: step.sequence as 1|2|3|4, hours: step.delay_hours, subject: step.subject.replace("{{cart_reference}}", cartReference(snapshot.cart_id)) }));
     await service.createAbandonedCartEmailEvents(
       schedule.map(({ sequence, hours, subject }) => ({
         campaign_id: campaign.id,
@@ -90,7 +90,7 @@ export const scheduleAbandonedCartCampaignStep = createStep(
         template_key: ABANDONED_CART_EMAILS[sequence].templateKey,
         subject,
         status: "scheduled" as const,
-        scheduled_at: addHours(detectedAt, hours),
+        scheduled_at: addHours(firstAt.toISOString(), hours),
         tracking_token: randomUUID(),
       })),
     );

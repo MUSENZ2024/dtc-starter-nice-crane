@@ -1,3 +1,6 @@
+import { CartRecoveryV2Template } from "../emails/CartRecoveryV2Template"
+import { cartReference, type RecoveryAssignment } from "./cart-recovery-policy"
+import type { RecoveryOffer } from "./cart-recovery-offer"
 import { pretty, render } from "@react-email/render";
 import {
   AbandonedCartTemplate,
@@ -16,6 +19,7 @@ export const ABANDONED_CART_EMAILS = {
     templateKey: "personal_follow_up",
     subject: "Did you need help with your MUSE order?",
   },
+  4: { templateKey: "urgency_reminder", subject: "Should we keep this open?" },
   3: {
     templateKey: "urgency_reminder",
     subject: "Your MUSE cart won’t stay available",
@@ -25,6 +29,10 @@ export const ABANDONED_CART_EMAILS = {
 export type AbandonedCartSequenceNumber = keyof typeof ABANDONED_CART_EMAILS;
 
 export type AbandonedCartSnapshot = {
+  recovery_assignment?: RecoveryAssignment;
+  recovery_offer?: RecoveryOffer | null;
+  recovery_exposures?: Record<string, { sequence: number; sent_at: string; eligible_offer: boolean; offer_value: number | null; offer_code: string | null }>;
+  unsubscribe_url?: string;
   cart_id: string;
   email: string;
   customer_id?: string | null;
@@ -60,6 +68,10 @@ export async function renderAbandonedCartEmail(
   sequenceNumber: AbandonedCartSequenceNumber,
   trackingToken: string,
 ) {
+  if (snapshot.recovery_assignment?.version === 2) {
+    const content = await renderRecoveryContent(snapshot, sequenceNumber, trackingToken)
+    return content.html || content.text
+  }
   const props: AbandonedCartTemplateProps = {
     customerName: snapshot.customer_name || "there",
     currencyCode: snapshot.currency_code || "nzd",
@@ -79,4 +91,21 @@ export async function renderAbandonedCartEmail(
     );
 
   return pretty(await render(template));
+}
+
+export async function renderRecoveryContent(snapshot: AbandonedCartSnapshot, sequence: AbandonedCartSequenceNumber, token: string): Promise<{ text: string; html?: string }> {
+  const recoveryUrl = buildAbandonedCartRecoveryUrl(snapshot.cart_id, token)
+  const unsubscribeUrl = snapshot.unsubscribe_url
+  if (!unsubscribeUrl) throw new Error("Recovery unsubscribe URL is required")
+  const firstName = snapshot.customer_name === "Guest customer" ? "there" : snapshot.customer_name.trim().split(/\s+/)[0] || "there"
+  if (sequence === 2) {
+    const item = snapshot.items.find(i => !/^shipping protection$/i.test(i.title))
+    const code = snapshot.recovery_offer?.code
+    return { text: `Hey ${firstName},\n\nMelissa here, Customer Relations at MUSE. Saw your ${item?.title || "selection"} is still sitting in your cart.\n\nNot sure if it's right for you? Just hit reply.\n\nFinish my order →\n${recoveryUrl}\n\n— Melissa | Customer Relations\n${code ? `\nP.S. Your ${code} code still works.\n` : ""}\nMUSE NZ · Auckland, New Zealand\nUnsubscribe: ${unsubscribeUrl}\n` }
+  }
+  const element = <CartRecoveryV2Template snapshot={snapshot} sequence={sequence} recoveryUrl={recoveryUrl} unsubscribeUrl={unsubscribeUrl} />
+  return { html: await pretty(await render(element)), text: await render(element, { plainText: true }) }
+}
+export function recoverySubject(sequence: number, cartId: string) {
+  return ["", "Your order is ready to ship", `Re: cart #${cartReference(cartId)}`, "Order status: incomplete", "Should we keep this open?"][sequence]
 }

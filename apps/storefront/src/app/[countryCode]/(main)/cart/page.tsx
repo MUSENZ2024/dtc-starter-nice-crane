@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 }
 
 type CartPageProps = {
+  searchParams: Promise<{ recovery?: string }>
   params: Promise<{
     countryCode: string
   }>
@@ -72,11 +73,15 @@ export default async function Cart(props: CartPageProps) {
         .catch(() => [])
     : []
 
+  const { recovery } = await props.searchParams
   return (
+    <>
+    {recovery ? <p role="status" className="mx-auto max-w-6xl px-6 py-4 text-base">{recovery === "review" ? "Your selection is restored. Please review current availability before continuing to checkout." : "This recovery link is no longer available. You can continue with your current bag or contact support@musenz.com for help."}</p> : null}
     <CartTemplateMuse
       cart={cart}
       customer={customer}
       addonProducts={addonProducts}
     />
+    </>
   )
 }

@@ -153,7 +153,7 @@ export default async function sendAbandonedCartEmails(container: MedusaContainer
   const marketing: MarketingModuleService = container.resolve(MARKETING_MODULE)
   const configuration = await getRecoveryConfiguration(marketing)
   if (!configuration.enabled) return
-  const cutoff = new Date(Date.now() - configuration.inactivity_minutes * 60 * 1000)
+  const cutoff = new Date(Date.now() - 30 * 60 * 1000)
   const lookback = getLookbackDate()
   let offset = 0
   let totalCount = 0

@@ -1,3 +1,6 @@
+import { createMarketingToken } from "../../../../../../../lib/marketing-consent"
+import { MARKETING_MODULE } from "../../../../../../../modules/marketing"
+import type MarketingModuleService from "../../../../../../../modules/marketing/service"
 import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
@@ -30,13 +33,23 @@ export async function GET(
       "Email preview was not found.",
     );
   }
+  const snapshot = { ...(campaign.snapshot as AbandonedCartSnapshot) }
+  if (snapshot.recovery_assignment?.version === 2 && !snapshot.unsubscribe_url) {
+    const marketing: MarketingModuleService = req.scope.resolve(MARKETING_MODULE)
+    const [profile] = await marketing.listMarketingSubscribers({ email_normalized: campaign.email.trim().toLowerCase() }, { take: 1 })
+    snapshot.unsubscribe_url = `${process.env.STOREFRONT_URL || "https://musenz.com"}/marketing/unsubscribe?token=${encodeURIComponent(createMarketingToken(profile?.id || `recovery:${event.tracking_token}`))}`
+  }
   const html = await renderAbandonedCartEmail(
-    campaign.snapshot as AbandonedCartSnapshot,
+    snapshot,
     event.sequence_number as AbandonedCartSequenceNumber,
     event.tracking_token,
   );
+  const plain = (campaign.snapshot as AbandonedCartSnapshot).recovery_assignment?.version === 2 && event.sequence_number === 2
+  const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
   res.json({
-    html,
+    text: plain ? html : null,
+    mime_type: plain ? "text/plain" : "text/html",
+    html: plain ? `<html><body><pre style="white-space:pre-wrap;font:16px/24px Arial">${escape(html)}</pre></body></html>` : html,
     subject: event.subject,
     sequence_number: event.sequence_number,
     status: event.status,

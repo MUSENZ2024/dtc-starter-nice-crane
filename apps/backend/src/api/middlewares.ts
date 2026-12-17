@@ -91,6 +91,7 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [validateAndTransformQuery(GetAdminAbandonedCartsSchema, {})],
     },
+    { matcher: "/store/abandoned-carts/resume", method: ["POST"], middlewares: [validateAndTransformBody(PostStoreAbandonedCartClickSchema)] },
     {
       matcher: "/store/abandoned-carts/click",
       method: ["POST"],
