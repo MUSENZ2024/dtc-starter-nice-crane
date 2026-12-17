@@ -3,6 +3,7 @@ import type { DetailWidgetProps, HttpTypes } from "@medusajs/framework/types"
 import { Button, Container, Text, toast, usePrompt } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { BuckyDropExchanges } from "../components/buckydrop-exchanges"
 import { sdk } from "../lib/sdk"
 
 type Record_ = {
@@ -112,6 +113,7 @@ const OrderBuckyDrop = ({ data: order }: DetailWidgetProps<HttpTypes.AdminOrder>
           </Button>
         </div>
       )}
+      <BuckyDropExchanges key={order.id} orderId={order.id} />
     </Container>
   )
 }

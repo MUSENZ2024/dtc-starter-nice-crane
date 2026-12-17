@@ -1,3 +1,4 @@
+import { SubmitExchangeSchema } from "./admin/buckydrop/orders/[id]/exchanges/[exchange_id]/submit/route"
 import { PostStoreDuoSchema } from "./store/carts/[id]/duo/route"
 import { allowFields, configureStoreSearch, defineMiddlewares, validateAndTransformBody, validateAndTransformQuery } from "@medusajs/framework/http"
 import { PostStoreReviewSchema } from "./store/reviews/route"
@@ -37,6 +38,7 @@ export default defineMiddlewares({
   // These public Store API fields are used by the existing storefront but are
   // outside Medusa's core allowlists. Keep each grant limited to its route.
   routes: [
+    { matcher: "/admin/buckydrop/orders/:id/exchanges/:exchange_id/submit", method: "POST", middlewares: [validateAndTransformBody(SubmitExchangeSchema)] },
     {
       // BuckyDrop signs the exact raw JSON body; keep it for signature verification.
       matcher: "/webhooks/buckydrop",

@@ -25,6 +25,11 @@ export async function prepareBuckyDropOrder(
   const order = data[0] as (OrderForBuckyDrop & { status?: string }) | undefined
   if (!order) throw new MedusaError(MedusaError.Types.NOT_FOUND, `Order ${orderId} not found`)
   if (order.status === "canceled") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This order is canceled")
+  // Replacement purchases are submitted independently by exchange ID.
+  const { data: exchanges } = await query.graph({ entity: "order_exchange", filters: { order_id: orderId },
+    fields: ["additional_items.item_id"] })
+  const replacementIds = new Set(exchanges.flatMap(exchange => exchange.additional_items.flatMap(line => line ? [line.item_id] : [])))
+  order.items = (order.items ?? []).filter(item => !replacementIds.has(item.id))
   const variantIds = [...new Set(buckyDropPhysicalItems(order).map((i) => i.variant_id).filter((v): v is string => !!v))]
   const maps = variantIds.length
     ? await svc.listBuckyDropVariantMaps({ variant_id: variantIds, active: true }, { take: variantIds.length })

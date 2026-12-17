@@ -31,7 +31,7 @@ describe("BuckyDrop shipment release integration", () => {
         return logistics
       }) },
     }
-    query = { graph: jest.fn(async () => ({ data: [order] })) }
+    query = { graph: jest.fn(async ({ entity }: { entity: string }) => ({ data: entity === "order_exchange" ? [] : [order] })) }
     logger = { warn: jest.fn() }
     container = { resolve: (key: string) => ({ buckydrop: svc, query, logger }[key]) }
     fulfill = jest.fn(async () => {
@@ -93,4 +93,22 @@ describe("BuckyDrop shipment release integration", () => {
     await expect(run()).rejects.toThrow("API unavailable")
     expect(shipment).not.toHaveBeenCalled()
   })
+  it("matches a replacement parcel only to its own line even when the original has the same SKU", async () => {
+    aged()
+    record.exchange_id = "exchange1"
+    order.items.push({ id: "replacement", variant_id: "v1" })
+    query.graph.mockImplementation(async ({ entity }: { entity: string }) => ({ data: entity === "order_exchange"
+      ? [{ id: "exchange1", additional_items: [{ item_id: "replacement", quantity: 1 }] }] : [order] }))
+    await run()
+    expect(fulfill.mock.calls[0][0].input.items).toEqual([{ id: "replacement", quantity: 1 }])
+  })
+  it("keeps exchange replacement lines out of an original purchase's tracking", async () => {
+    aged()
+    order.items.push({ id: "replacement", variant_id: "v1" })
+    query.graph.mockImplementation(async ({ entity }: { entity: string }) => ({ data: entity === "order_exchange"
+      ? [{ id: "exchange1", additional_items: [{ item_id: "replacement", quantity: 1 }] }] : [order] }))
+    await run()
+    expect(fulfill.mock.calls[0][0].input.items).toEqual([{ id: "item1", quantity: 1 }])
+  })
+
 })

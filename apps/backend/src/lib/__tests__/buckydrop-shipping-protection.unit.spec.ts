@@ -18,7 +18,7 @@ function fixture(input = order, maps = [map]) {
     createBuckyDropShopOrders: jest.fn(),
     updateBuckyDropShopOrders: jest.fn(),
   }
-  const graph = jest.fn(async (_query: any) => ({ data: [input] }))
+  const graph = jest.fn(async (_query: any) => ({ data: _query.entity === "order_exchange" ? [] : [structuredClone(input)] }))
   const scope: any = { resolve: (key) => key === "buckydrop" ? svc : { graph } }
   return { svc, scope, graph }
 }

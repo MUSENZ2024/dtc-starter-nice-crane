@@ -57,7 +57,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       if (event === "order.failed") {
         patch.status = "failed"
         patch.fail_reason = `${d.failedInfo?.failCode ?? ""} ${d.failedInfo?.failMessage ?? ""}`.trim()
-      } else if (rec.status === "submitted") {
+      } else if (["submitted", "submitting", "unknown"].includes(rec.status)) {
         patch.status = "created"
       }
       break

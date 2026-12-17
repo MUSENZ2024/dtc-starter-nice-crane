@@ -37,7 +37,7 @@ export const syncBuckyDropTrackingStep = createStep(
     const query = container.resolve("query")
     const logger = container.resolve("logger")
     const record = await svc.retrieveBuckyDropShopOrder(record_id)
-    if (["failed", "cancelled"].includes(record.status)) return new StepResponse({ synced: 0 })
+    if (["failed", "cancelled", "submitting", "unknown"].includes(record.status)) return new StepResponse({ synced: 0 })
     const old = record.tracking as TrackingState | null
     if (old && (old.version !== 1 || !old.parcels)) {
       throw new Error("Existing BuckyDrop tracking data needs review before automatic synchronization")
@@ -79,10 +79,26 @@ export const syncBuckyDropTrackingStep = createStep(
         })
         const order = data[0] as Order | undefined
         if (!order || order.status === "canceled") throw new Error("Medusa order is missing or canceled")
-        const maps = await svc.listBuckyDropVariantMaps({
-          variant_id: order.items.flatMap(item => item.variant_id ? [item.variant_id] : []), active: true,
+        // Scope parcel matching to the purchase's own lines. An exchange can
+        // repeat the original SKU, so matching across the full order is unsafe.
+        const { data: exchanges } = await query.graph({ entity: "order_exchange",
+          filters: { order_id: order.id },
+          fields: ["id", "canceled_at", "additional_items.item_id", "additional_items.quantity"],
         })
-        const items = matchParcelItems(parcel.packageDetailList ?? [], orderCodes, order.items, maps)
+        const exchange = record.exchange_id ? exchanges.find(e => e.id === record.exchange_id) : undefined
+        if (record.exchange_id && (!exchange || exchange.canceled_at)) throw new Error("Exchange is missing or canceled")
+        const exchangeLines = exchange?.additional_items ?? []
+        const replacementIds = new Set(exchanges.flatMap(e => e.additional_items.flatMap(i => i ? [i.item_id] : [])))
+        const purchaseItems = order.items.filter(item => record.exchange_id
+          ? exchangeLines.some(line => line?.item_id === item.id)
+          : !replacementIds.has(item.id))
+        const maps = await svc.listBuckyDropVariantMaps({
+          variant_id: purchaseItems.flatMap(item => item.variant_id ? [item.variant_id] : []), active: true,
+        })
+        const items = matchParcelItems(parcel.packageDetailList ?? [], orderCodes, purchaseItems, maps)
+        if (record.exchange_id && items.some(item => item.quantity > Number(exchangeLines.find(line => line?.item_id === item.id)?.quantity))) {
+          throw new Error("Parcel exceeds the exchange replacement quantity")
+        }
         const active = (order.fulfillments ?? []).filter(f => !f.canceled_at)
         const sameItems = (f: Fulfillment) => f.items?.length === items.length && items.every(item =>
           f.items?.some(line => line.line_item_id === item.id && Number(line.quantity) === item.quantity))

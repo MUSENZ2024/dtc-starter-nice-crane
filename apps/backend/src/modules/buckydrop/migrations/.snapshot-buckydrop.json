@@ -245,19 +245,51 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "exchange_id": {
+          "name": "exchange_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "submission_payload": {
+          "name": "submission_payload",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
         }
       },
       "name": "buckydrop_shop_order",
       "schema": "public",
       "indexes": [
         {
-          "keyName": "IDX_buckydrop_shop_order_order_id_unique",
+          "keyName": "IDX_buckydrop_shop_order_original_unique",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_buckydrop_shop_order_order_id_unique\" ON \"buckydrop_shop_order\" (\"order_id\") WHERE deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_buckydrop_shop_order_original_unique\" ON \"buckydrop_shop_order\" (\"order_id\") WHERE exchange_id IS NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "IDX_buckydrop_shop_order_partner_order_no_unique",
@@ -286,6 +318,15 @@
           "constraint": true,
           "primary": true,
           "unique": true
+        },
+        {
+          "keyName": "IDX_buckydrop_shop_order_exchange_id_unique",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_buckydrop_shop_order_exchange_id_unique\" ON \"buckydrop_shop_order\" (\"exchange_id\") WHERE deleted_at IS NULL"
         }
       ],
       "checks": [],

@@ -10,7 +10,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const orderId = req.params.id
   const svc: BuckyDropModuleService = req.scope.resolve(BUCKYDROP_MODULE)
 
-  const [existing] = await svc.listBuckyDropShopOrders({ order_id: orderId })
+  const [existing] = await svc.listBuckyDropShopOrders({ order_id: orderId, exchange_id: null })
   if (existing && existing.status !== "failed") {
     return res.status(409).json({ message: "Order already submitted to BuckyDrop", record: existing })
   }
