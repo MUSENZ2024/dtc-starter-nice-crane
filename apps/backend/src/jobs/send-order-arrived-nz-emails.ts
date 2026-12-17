@@ -1,3 +1,4 @@
+import { exchangeIdForShipment } from "../lib/exchange-email-data"
 import { sendTrackedEmail } from "../lib/send-tracked-email"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
@@ -58,6 +59,8 @@ export default async function sendOrderArrivedNzEmails(container: MedusaContaine
       if (!order || !label?.tracking_number || alreadySent(fulfillment)) {
         continue
       }
+
+      if (await exchangeIdForShipment(container, order.id, fulfillment.items)) continue
 
       let arrivedInNz = hasArrivedInNzSignal(fulfillment)
 

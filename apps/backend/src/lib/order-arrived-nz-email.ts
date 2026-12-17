@@ -71,6 +71,7 @@ export type ArrivedNzFulfillmentLabel = {
 }
 
 export type ArrivedNzFulfillment = {
+  items?: { line_item_id?: string | null }[] | null
   id: string
   created_at?: string
   metadata?: Record<string, unknown> | null
@@ -108,6 +109,7 @@ export const MUSE_TRACKING_WORKER_URL =
   process.env.MUSE_TRACKING_WORKER_URL || "https://muse-track.nz-nofilter.workers.dev"
 
 export const ORDER_ARRIVED_NZ_FULFILLMENT_FIELDS = [
+  "items.line_item_id",
   "id",
   "created_at",
   "metadata",

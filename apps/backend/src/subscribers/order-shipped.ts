@@ -1,3 +1,5 @@
+import { exchangeIdForShipment } from "../lib/exchange-email-data"
+import { processExchangeEmailsWorkflow } from "../workflows/process-exchange-emails"
 import { sendTrackedEmail } from "../lib/send-tracked-email"
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { render, pretty } from "@react-email/render"
@@ -185,6 +187,12 @@ export default async function orderShippedHandler({
     const order = fulfillment.order
     if (!order?.email) {
       logger.warn(`Skipping shipped email for fulfillment ${fulfillmentId}: no order email.`)
+      return
+    }
+
+    const exchangeId = await exchangeIdForShipment(container, order.id, fulfillment.items)
+    if (exchangeId) {
+      await processExchangeEmailsWorkflow(container).run({ input: { exchange_id: exchangeId } })
       return
     }
 

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { sdk } from "../lib/sdk"
 
 type SupplierRecord = { status: string; partner_order_no: string; shop_order_no?: string | null; fail_reason?: string | null }
-type Exchange = { id: string; display_id: number; canceled_at?: string | null; record: SupplierRecord | null;
+type Exchange = { email_flow?: { status: string; preparing_due_at: string } | null; email_deliveries?: { stage: string; status: string; package_code?: string | null; error?: string | null }[]; id: string; display_id: number; canceled_at?: string | null; record: SupplierRecord | null;
   additional_items: { item_id: string; quantity: number; item?: { title?: string; product_title?: string; variant_title?: string } }[] }
 type Preview = { fingerprint: string; payload: {
   contactName: string; contactPhone: string; email?: string; detailAddress: string; city: string; province: string; postCode?: string; country: string;
@@ -46,6 +46,15 @@ const ExchangeSubmission = ({ orderId, exchange }: { orderId: string; exchange: 
       {record.fail_reason && <Text size="small" className="text-ui-fg-error">{record.fail_reason}</Text>}
       {["submitting", "unknown", "failed"].includes(record.status) && <Text size="small" className="text-ui-fg-subtle">Check this reference in BuckyDrop before any further purchase.</Text>}
     </>}
+    {exchange.email_flow && <div className="flex flex-col gap-2">
+      <Text size="small" weight="plus">Exchange emails · {exchange.email_flow.status}</Text>
+      {["confirmed", "preparing", "shipped", "arrived_nz"].map(stage => {
+        const deliveries = exchange.email_deliveries?.filter(delivery => delivery.stage === stage) ?? []
+        const label = { confirmed: "Exchange confirmed", preparing: "Replacement preparing", shipped: "Replacement shipped", arrived_nz: "Arrived in NZ" }[stage]
+        return <Text key={stage} size="small" className="text-ui-fg-subtle">{label}: {deliveries.length ? deliveries.map(delivery => `${delivery.status}${delivery.package_code ? ` (${delivery.package_code})` : ""}`).join(", ") : stage === "preparing" ? `scheduled ${new Date(exchange.email_flow!.preparing_due_at).toLocaleString()}` : "waiting"}</Text>
+      })}
+      {exchange.email_deliveries?.filter(delivery => delivery.status === "failed" || delivery.status === "sending").map((delivery, index) => <Text key={index} size="small" className="text-ui-fg-error">{delivery.stage}: {delivery.error || "Sending or awaiting confirmation"}</Text>)}
+    </div>}
     {exchange.canceled_at && <Text size="small">Exchange canceled</Text>}
     {preview && !record && <div className="flex flex-col gap-2 rounded border border-ui-border-base p-3">
       {preview.payload.productList.map((line, index) => <Text key={index} size="small">

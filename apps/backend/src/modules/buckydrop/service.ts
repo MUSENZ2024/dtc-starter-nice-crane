@@ -1,4 +1,6 @@
 import { MedusaError, MedusaService } from "@medusajs/framework/utils"
+import BuckyDropExchangeEmailFlow from "./models/exchange-email-flow"
+import BuckyDropExchangeEmailDelivery from "./models/exchange-email-delivery"
 import BuckyDropVariantMap from "./models/variant-map"
 import BuckyDropShopOrder from "./models/shop-order"
 import { BuckyDropClient, type BuckyDropOptions } from "./client"
@@ -6,6 +8,8 @@ import { BuckyDropClient, type BuckyDropOptions } from "./client"
 export type BuckyDropModuleOptions = Partial<BuckyDropOptions>
 
 class BuckyDropModuleService extends MedusaService({
+  BuckyDropExchangeEmailFlow,
+  BuckyDropExchangeEmailDelivery,
   BuckyDropVariantMap,
   BuckyDropShopOrder,
 }) {
