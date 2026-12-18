@@ -1,0 +1,51 @@
+{
+  "verified_date": "2026-12-18",
+  "item_id": "7711486239",
+  "product_link": "https://weidian.com/item.html?itemID=7711486239",
+  "expected_mapped_variants": 13,
+  "expected_unavailable_variants": 2,
+  "products": [
+    {
+      "handle": "asics-onitsuka-tiger-mexico-66-beige-grass-green",
+      "external_id": "DL408-1785",
+      "code": "DL408-1785",
+      "supplier_colour": "Brown green (leather) / 棕绿（真皮）",
+      "supplier_colour_id": "9736082868",
+      "cost_cny": 118.09,
+      "variant_skus": {
+        "36": "MUSEMEXICO66DL408178536",
+        "36.5": "MUSEMEXICO66DL4081785365",
+        "37": "MUSEMEXICO66DL408178537",
+        "38": "MUSEMEXICO66DL408178538",
+        "38.5": "MUSEMEXICO66DL4081785385",
+        "39": "MUSEMEXICO66DL408178539",
+        "40": "MUSEMEXICO66DL408178540",
+        "40.5": "MUSEMEXICO66DL4081785405",
+        "41.5": "MUSEMEXICO66DL4081785415",
+        "42": "MUSEMEXICO66DL408178542",
+        "42.5": "MUSEMEXICO66DL4081785425",
+        "43.5": "MUSEMEXICO66DL4081785435",
+        "44": "MUSEMEXICO66DL408178544",
+        "44.5": "MUSEMEXICO66DL4081785445",
+        "45": "MUSEMEXICO66DL408178545"
+      },
+      "supplier_skus": {
+        "36": "128899631273",
+        "37": "128899631275",
+        "37.5": "128899631277",
+        "38": "128899631279",
+        "39": "128899631281",
+        "39.5": "128899631283",
+        "40": "128899631285",
+        "40.5": "128899631287",
+        "41.5": "128899631289",
+        "42": "128899631291",
+        "42.5": "128899631293",
+        "43.5": "128899631295",
+        "44": "128899631297",
+        "44.5": "128899631299",
+        "45": "128899631301"
+      }
+    }
+  ]
+}
