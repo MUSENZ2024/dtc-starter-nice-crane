@@ -22,9 +22,13 @@ it.each([1,3,4] as const)("links both product photo and name to the same recover
   expect(html).toContain("TRACK ORDER")
   expect(html).not.toContain("sender_address")
 })
-it("sends genuine text-only from Melissa and omits invalid-offer claims", async () => {
+it("renders Melissa’s personal note with labelled links and a text fallback", async () => {
   const content = await renderRecoveryContent(base, 2, "token")
-  expect(content.html).toBeUndefined()
+  expect(content.html).toContain('>Finish my order →</a>')
+  expect(content.html).toContain('>Unsubscribe</a>')
+  expect(content.html).not.toMatch(/<img|<table|<button/i)
+  expect(content.html).not.toMatch(/>https?:/)
+  expect(content.html).toContain('href="https://musenz.com/nz/cart/recover/')
   expect(content.text).toContain("Melissa | Customer Relations")
   expect(content.text).toContain("https://musenz.com/nz/cart/recover/")
   expect(content.text).not.toContain("code still works")
@@ -56,4 +60,11 @@ it("resumes at first incomplete saved step, never assumes payment from a stale a
   const cart = { email: "a@b.nz", shipping_address: { first_name: "A", last_name: "B", address_1: "1 Test", city: "Auckland", postal_code: "1010", country_code: "nz" } }
   expect(nextCheckoutStep(cart)).toBe("delivery")
   expect(nextCheckoutStep({ ...cart, shipping_methods: [{}] })).toBe("payment")
+})
+
+it("escapes customer and product text in Melissa’s HTML note", async () => {
+  const content = await renderRecoveryContent({ ...base, customer_name: '<script>alert(1)</script>', items: [{ ...base.items[0], title: '<img src=x onerror=alert(1)>' }] }, 2, "token")
+  expect(content.html).not.toContain('<script>')
+  expect(content.html).not.toContain('<img src=x')
+  expect(content.html).toContain('&lt;img')
 })

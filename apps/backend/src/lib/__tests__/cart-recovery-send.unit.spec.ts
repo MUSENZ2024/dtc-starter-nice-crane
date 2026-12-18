@@ -23,12 +23,12 @@ function setup(overrides: any = {}) {
   return { service, container }
 }
 beforeEach(() => { jest.clearAllMocks(); process.env.MARKETING_TOKEN_SECRET = "test-only-secret" })
-it("dispatches Melissa's stage as content.text only, using the monitored reply mailbox as From", async () => {
+it("dispatches Melissa's stage as a personal HTML note with text fallback, using the monitored reply mailbox as From", async () => {
   const { container, service } = setup()
   expect((await invoke({ event_id: "e" }, { container })).data.sent).toBe(true)
   const sent = (sendTrackedEmail as jest.Mock).mock.calls[0][1]
   expect(sent.from).toBe("Melissa | Customer Relations <support@musenz.com>")
-  expect(sent.content.html).toBeUndefined()
+  expect(sent.content.html).toContain(">Finish my order →</a>")
   expect(sent.content.text).toContain("Melissa | Customer Relations")
   expect(sent.content.subject).toBe("Re: cart #ACTUAL")
   expect(sent.idempotency_key).toBe("recovery:e")
@@ -49,7 +49,7 @@ it("preserves cart-only recovery without inventing newsletter enrollment", async
   const { container } = setup({ noProfile: true })
   expect((await invoke({ event_id: "e" }, { container })).data.sent).toBe(true)
   const content = (sendTrackedEmail as jest.Mock).mock.calls[0][1].content
-  expect(content.html).toBeUndefined()
+  expect(content.html).toContain(">Unsubscribe</a>")
   expect(content.text).toContain("Unsubscribe:")
   expect(content.text).not.toContain("code still works")
 })

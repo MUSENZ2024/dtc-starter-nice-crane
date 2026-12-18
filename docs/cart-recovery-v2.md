@@ -40,9 +40,9 @@ Read-only production check at 2026-12-17T21:02:02Z confirmed the welcome offer i
 
 ## Tests and reporting
 
-`GET /admin/marketing/recovery-experiments` reports bounded campaign cohorts by timing/framing group, enrolled/first-sent/eligible-offer exposures and recorded recoveries/revenue. Up to 10,000 recent campaigns are included; a truncation flag is returned. This does not establish incremental lift or profit. Compare framing only among actual stage-3 offer exposures and account for the independently assigned timing factor. Do not pick a winner on opens; plain text has no open pixel.
+`GET /admin/marketing/recovery-experiments` reports bounded campaign cohorts by timing/framing group, enrolled/first-sent/eligible-offer exposures and recorded recoveries/revenue. Up to 10,000 recent campaigns are included; a truncation flag is returned. This does not establish incremental lift or profit. Compare framing only among actual stage-3 offer exposures and account for the independently assigned timing factor. Do not pick a winner on opens; open tracking is only a secondary diagnostic.
 
-Unit tests cover stable factorial assignments, correct timing and identical follow-up gaps, linked products, true text-only payloads, all no-offer stages, source subjects, unchanged offer value, offer eligibility failures, token validation, saved-progress restoration, delivery revalidation and payment refresh. Both backend and storefront builds are required before release.
+Unit tests cover stable factorial assignments, correct timing and identical follow-up gaps, linked products, personal HTML notes with clean labelled links and text fallbacks, all no-offer stages, source subjects, unchanged offer value, offer eligibility failures, token validation, saved-progress restoration, delivery revalidation and payment refresh. Both backend and storefront builds are required before release.
 
 ## Actual inbox verification — outstanding
 
@@ -52,7 +52,7 @@ An authenticated endpoint is prepared: `POST /admin/marketing/recovery-test`, bo
 
 After a test-environment release:
 1. Send the controlled tests; inspect provider-stored bodies and headers.
-2. Inspect raw MIME: stage 2 must be text/plain, without an HTML part, image or open pixel. From must be Melissa | Customer Relations at support@musenz.com.
+2. Inspect raw MIME: stage 2 must contain a simple HTML note with labelled recovery/unsubscribe links plus a text/plain fallback. From must be Melissa | Customer Relations at support@musenz.com.
 3. Open actual received messages at mobile/desktop sizes in Gmail, Outlook and Apple Mail. Separate mailboxes or configured client access are needed to claim those checks. Apple Mail is a client, not an email domain.
 4. Reply to Melissa and confirm receipt at support@musenz.com. User confirmation of the intended address alone is not a completed delivery test.
 5. Test real existing offer applicability and a genuine saved checkout in a controlled cart. Automated mocked tests do not prove production end-to-end behavior.

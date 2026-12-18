@@ -101,7 +101,18 @@ export async function renderRecoveryContent(snapshot: AbandonedCartSnapshot, seq
   if (sequence === 2) {
     const item = snapshot.items.find(i => !/^shipping protection$/i.test(i.title))
     const code = snapshot.recovery_offer?.code
-    return { text: `Hey ${firstName},\n\nMelissa here, Customer Relations at MUSE. Saw your ${item?.title || "selection"} is still sitting in your cart.\n\nNot sure if it's right for you? Just hit reply.\n\nFinish my order →\n${recoveryUrl}\n\n— Melissa | Customer Relations\n${code ? `\nP.S. Your ${code} code still works.\n` : ""}\nMUSE NZ · Auckland, New Zealand\nUnsubscribe: ${unsubscribeUrl}\n` }
+    const text = `Hey ${firstName},\n\nMelissa here, Customer Relations at MUSE. Saw your ${item?.title || "selection"} is still sitting in your cart.\n\nNot sure if it's right for you? Just hit reply.\n\nFinish my order →\n${recoveryUrl}\n\n— Melissa | Customer Relations\n${code ? `\nP.S. Your ${code} code still works.\n` : ""}\nMUSE NZ · Auckland, New Zealand\nUnsubscribe: ${unsubscribeUrl}\n`
+    const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+    const paragraphs = [
+      `Hey ${escape(firstName)},`,
+      `Melissa here, Customer Relations at MUSE. Saw your ${escape(item?.title || "selection")} is still sitting in your cart.`,
+      "Not sure if it's right for you? Just hit reply.",
+      `<a href="${escape(recoveryUrl)}">Finish my order →</a>`,
+      "— Melissa | Customer Relations",
+      ...(code ? [`P.S. Your ${escape(code)} code still works.`] : []),
+      `MUSE NZ · Auckland, New Zealand<br><a href="${escape(unsubscribeUrl)}">Unsubscribe</a>`,
+    ]
+    return { text, html: `<!doctype html><html lang="en-NZ"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:20px;color:#222;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5">${paragraphs.map(p => `<p style="margin:0 0 24px">${p}</p>`).join("")}</body></html>` }
   }
   const element = <CartRecoveryV2Template snapshot={snapshot} sequence={sequence} recoveryUrl={recoveryUrl} unsubscribeUrl={unsubscribeUrl} />
   return { html: await pretty(await render(element)), text: await render(element, { plainText: true }) }
