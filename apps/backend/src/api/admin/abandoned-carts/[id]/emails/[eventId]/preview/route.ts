@@ -44,12 +44,10 @@ export async function GET(
     event.sequence_number as AbandonedCartSequenceNumber,
     event.tracking_token,
   );
-  const plain = (campaign.snapshot as AbandonedCartSnapshot).recovery_assignment?.version === 2 && event.sequence_number === 2
-  const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
   res.json({
-    text: plain ? html : null,
-    mime_type: plain ? "text/plain" : "text/html",
-    html: plain ? `<html><body><pre style="white-space:pre-wrap;font:16px/24px Arial">${escape(html)}</pre></body></html>` : html,
+    text: null,
+    mime_type: "text/html",
+    html,
     subject: event.subject,
     sequence_number: event.sequence_number,
     status: event.status,
