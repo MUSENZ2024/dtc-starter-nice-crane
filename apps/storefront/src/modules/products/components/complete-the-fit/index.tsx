@@ -16,6 +16,9 @@ type Props = {
 
 const CANDIDATE_PAGE_SIZE = 50
 const CANDIDATE_HYDRATION_LIMIT = 32
+// Recommendation candidates can be reused between page refreshes. Cart writes
+// still validate current prices and availability with Medusa.
+const RECOMMENDATION_REVALIDATE_SECONDS = 15 * 60
 const RECOMMENDATION_INDEX_FIELDS =
   "id,title,handle,status,subtitle"
 
@@ -28,7 +31,7 @@ const listRecommendationIndex = async (countryCode: string) => {
   const firstPage = await listProducts({
     countryCode,
     queryParams,
-    revalidateSeconds: 60,
+    revalidateSeconds: RECOMMENDATION_REVALIDATE_SECONDS,
   })
   const pageCount = Math.ceil(
     firstPage.response.count / CANDIDATE_PAGE_SIZE
@@ -39,7 +42,7 @@ const listRecommendationIndex = async (countryCode: string) => {
         countryCode,
         pageParam: index + 2,
         queryParams,
-        revalidateSeconds: 60,
+        revalidateSeconds: RECOMMENDATION_REVALIDATE_SECONDS,
       }).then(({ response }) => response.products)
     )
   )
@@ -68,7 +71,7 @@ export default async function CompleteTheFit({ product, countryCode }: Props) {
           id: candidatePool.map((candidate) => candidate.id),
           limit: CANDIDATE_HYDRATION_LIMIT,
         },
-        revalidateSeconds: 60,
+        revalidateSeconds: RECOMMENDATION_REVALIDATE_SECONDS,
       })
         .then(({ response }) => response.products)
         .catch(() => [])
