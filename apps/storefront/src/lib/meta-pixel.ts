@@ -1,6 +1,6 @@
 import { trackGaAddToCart } from "./ga4"
 
-export const META_PIXEL_ID = "26034408302830626"
+export const META_PIXEL_ID = "2012941855947276"
 
 export type MetaPixelParameters = Record<string, unknown>
 
