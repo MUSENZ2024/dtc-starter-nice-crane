@@ -15,7 +15,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     return res.status(409).json({ message: "Order already submitted to BuckyDrop", record: existing })
   }
 
-  const { order, payload } = await prepareBuckyDropOrder(req.scope, orderId, {
+  const { order, payload, itemBindings } = await prepareBuckyDropOrder(req.scope, orderId, {
     logisticsServiceCode: (req.body as { logisticsServiceCode?: string } | undefined)?.logisticsServiceCode,
   })
 
@@ -29,6 +29,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const fields = {
     order_id: orderId,
     partner_order_no: partnerOrderNo,
+    submission_payload: { ...payload, muse_item_bindings: itemBindings },
     shop_order_no: shopOrderNo,
     status: result.success ? "submitted" : "failed",
     fail_reason: result.success ? null : `${result.code} ${result.info ?? ""}`.trim(),

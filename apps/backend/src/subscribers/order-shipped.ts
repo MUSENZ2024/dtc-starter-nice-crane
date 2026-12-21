@@ -1,3 +1,6 @@
+import { MARKETING_MODULE } from "../modules/marketing"
+import type MarketingModuleService from "../modules/marketing/service"
+import { syncBuckyDropTrackingWorkflow } from "../workflows/sync-buckydrop-tracking"
 import { exchangeIdForShipment } from "../lib/exchange-email-data"
 import { processExchangeEmailsWorkflow } from "../workflows/process-exchange-emails"
 import { sendTrackedEmail } from "../lib/send-tracked-email"
@@ -14,6 +17,12 @@ type FulfillmentEventData = {
   id?: string
   fulfillment_id?: string
   no_notification?: boolean
+  buckydrop_fulfillment_ids?: string[]
+  tracking_number?: string
+  buckydrop_record_id?: string
+  buckydrop_order_id?: string
+  buckydrop_package_code?: string
+  notification_key?: string
 }
 
 type OrderLine = {
@@ -149,6 +158,14 @@ export default async function orderShippedHandler({
   const logger = container.resolve("logger")
   const query = container.resolve("query")
 
+  const acknowledgeNotice = async () => {
+    if (data.notification_key && data.buckydrop_record_id && data.buckydrop_order_id && data.buckydrop_package_code && data.tracking_number) {
+      await syncBuckyDropTrackingWorkflow(container).run({ input: {
+        record_id: data.buckydrop_record_id, order_id: data.buckydrop_order_id,
+        acknowledge_notice: { package_code: data.buckydrop_package_code, tracking_number: data.tracking_number },
+      } })
+    }
+  }
   try {
     if (data.no_notification) {
       logger.info("Skipping shipped email: shipment notification was disabled.")
@@ -176,7 +193,19 @@ export default async function orderShippedHandler({
         }
       | undefined
 
-    const label = fulfillment?.labels?.find((entry) => entry.tracking_number)
+    if (fulfillment && data.buckydrop_fulfillment_ids?.length) {
+      const { data: related } = await query.graph({ entity: "fulfillment", filters: { id: data.buckydrop_fulfillment_ids },
+        fields: ["id", "shipped_at", "canceled_at", "items.line_item_id", "items.quantity", "order.id", "labels.tracking_number"],
+      })
+      if (related.length !== data.buckydrop_fulfillment_ids.length || related.some(f =>
+        !f.shipped_at || f.canceled_at || f.order?.id !== fulfillment.order?.id ||
+        !f.labels?.some(l => l.tracking_number === data.tracking_number))) {
+        throw new Error("BuckyDrop shipment notification group failed verification")
+      }
+      fulfillment.items = related.flatMap(f => f.items ?? [])
+    }
+    const label = fulfillment?.labels?.find((entry) => data.tracking_number
+      ? entry.tracking_number === data.tracking_number : entry.tracking_number)
     const trackingNumber = label?.tracking_number?.trim()
 
     if (!fulfillment || !trackingNumber) {
@@ -193,6 +222,7 @@ export default async function orderShippedHandler({
     const exchangeId = await exchangeIdForShipment(container, order.id, fulfillment.items)
     if (exchangeId) {
       await processExchangeEmailsWorkflow(container).run({ input: { exchange_id: exchangeId } })
+      await acknowledgeNotice()
       return
     }
 
@@ -255,8 +285,14 @@ export default async function orderShippedHandler({
       )
     )
 
+    if (data.notification_key) {
+      const marketing: MarketingModuleService = container.resolve(MARKETING_MODULE)
+      const [alreadySent] = await marketing.listEmailMessages({ source_event_id: data.notification_key, status: "sent" }, { take: 1 })
+      if (alreadySent) { await acknowledgeNotice(); return }
+    }
     await sendTrackedEmail(container, {
         category: "order_shipped",
+      ...(data.notification_key ? { idempotency_key: data.notification_key, source_event_id: data.notification_key } : {}),
       to: order.email,
       from: process.env.MUSE_EMAIL_FROM || "orders@musenz.com",
       channel: "email",
@@ -267,15 +303,18 @@ export default async function orderShippedHandler({
           : "MUSE NZ: Your order has been shipped ✈️",
       },
     })
+    await acknowledgeNotice()
+    if (data.notification_key) logger.info(`BuckyDrop shipped notification accepted: ${data.notification_key}`)
   } catch (error) {
     logger.error(
       `Shipped email failed: ${
         error instanceof Error ? error.stack ?? error.message : String(error)
       }`
     )
+    if (data.notification_key) throw error
   }
 }
 
 export const config: SubscriberConfig = {
-  event: "shipment.created",
+  event: ["shipment.created", "buckydrop.tracking.ready"],
 }

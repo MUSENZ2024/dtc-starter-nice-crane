@@ -37,6 +37,9 @@ export async function prepareBuckyDropOrder(
   return {
     order,
     payload: buildShopOrderPayload(order, maps, opts),
+    itemBindings: buckyDropPhysicalItems(order).map(item => ({ item_id: item.id,
+      sku_code: maps.find(map => map.variant_id === item.variant_id)?.sku_code,
+    })),
     excluded: (order.items ?? []).filter(isBuckyDropShippingProtection).map((i) => ({
       item_id: i.id, variant_id: i.variant_id, reason: "MUSE shipping protection is not a supplier purchase",
     })),

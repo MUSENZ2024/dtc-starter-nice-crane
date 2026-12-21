@@ -23,7 +23,7 @@ export const submitBuckyDropExchangeStep = createStep("submit-buckydrop-exchange
   const record = await svc.createBuckyDropShopOrders({
     order_id: input.order_id, exchange_id: input.exchange_id,
     partner_order_no: String(preview.payload.partnerOrderNo), status: "submitting",
-    submission_payload: preview.payload,
+    submission_payload: { ...preview.payload, muse_item_bindings: preview.itemBindings },
   })
   try {
     const result = await svc.createShopOrder(preview.payload)

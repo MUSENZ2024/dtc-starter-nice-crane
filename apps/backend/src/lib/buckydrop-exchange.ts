@@ -54,5 +54,5 @@ export async function previewBuckyDropExchange(container: MedusaContainer, order
   payload.partnerOrderNo = exchangePartnerOrderNo(exchange.id)
   payload.partnerOrderNoName = `MUSE #${order.display_id ?? order.id} exchange #${exchange.display_id ?? exchange.id}`.slice(0, 64)
   payload.orderRemark = [`Replacement for MUSE #${order.display_id ?? order.id}; exchange ${exchange.id}`, payload.orderRemark].filter(Boolean).join("; ").slice(0, 500)
-  return { payload, fingerprint: payloadFingerprint(payload), exchange }
+  return { payload, fingerprint: payloadFingerprint(payload), exchange, itemBindings: items.map(item => ({ item_id: item.id, sku_code: maps.find(map => map.variant_id === item.variant_id)?.sku_code })) }
 }

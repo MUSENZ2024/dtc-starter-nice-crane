@@ -1,29 +1,23 @@
-# BuckyDrop tracking release
+# BuckyDrop tracking sync
 
-Customer tracking is released only when all conditions are true:
+Tracking is released only after the same international number has been observed for at least 24 hours, parcel detail reports shipped/completed, and dated carrier history contains a physical acceptance or movement scan. Labels, electronic pre-advice, manifests, predicted events, missing dates and unknown descriptions do not qualify. A replacement number resets the waiting period. Existing first-observation dates are preserved during upgrades.
 
-- The same international `traceNo` has been observed on the associated parcel for at least 24 hours.
-- Parcel detail reports `pkgNormalStatus=3` (shipped) or `4` (completed).
-- International logistics history contains a dated physical carrier scan. Electronic pre-advice, manifests, label creation, missing timestamps and unknown scan descriptions do not qualify.
+Medusa receives exactly `https://musenz.com/track`. The label URL placeholder is `#`; it does not expose a supplier shipping document.
 
-If there is no qualifying scan after 24 hours, the parcel keeps waiting. There is no timeout that bypasses this rule. Scan descriptions use a conservative English/Chinese allowlist; unfamiliar descriptions need review rather than automatic release.
+## Reliability repair
 
-The tracking URL saved to Medusa is exactly `https://musenz.com/track`. The label URL is `#`; the customer's tracking page is not a shipping-label document.
+- Read requests are serialized per API account with at least two seconds between starts. Short-window rate limits, transport errors and server errors receive bounded exponential backoff. Purchase writes are never automatically retried. Daily-quota failures pause further reads in that worker for an hour.
+- A batch lock prevents overlapping scheduled/recovery runs. Order and integration-record locks serialize original and exchange purchases, notification dispatch and acknowledgements. Workflow error arrays are unpacked into actionable saved reasons instead of “unknown error”.
+- Parcel lines are scoped to the verified BuckyDrop partner order and original/exchange purchase. The original purchase's MUSE product name, SKU and size evidence resolve older mappings without changing current catalogue supplier mappings. Unambiguous bindings are retained per purchase. New original and exchange submissions retain their exact item-to-supplier-SKU bindings.
+- One parcel may cover several Medusa fulfillments. One combined, unlabeled, unshipped **manual** fulfillment may be split through Medusa's native cancellation/creation workflows into a scanned parcel and an unshipped remainder. Stock location, shipping option, quantities and metadata are preserved. External carrier bookings, conflicting labels and genuinely ambiguous items are held for review.
+- All individual shipment events suppress customer notifications. After every associated fulfillment is safely shipped, one parcel notification is journaled. The subscriber verifies the canonical shipped items and tracking, combines the items for that parcel, and uses a stable notification-provider idempotency key. Delivery failures retry; provider-accepted notices are acknowledged in the journal. Fulfillments already manually shipped with that same tracking are reconciled without another email.
 
-The hourly job runs at minute 17. Missing historical attachment timestamps are never invented: the delay starts when this integration first observes the number, making initial backfill conservative. A replacement number resets its waiting period before release. Previously synchronized parcels are not automatically rewritten.
+The sync runs hourly at minute 17. A lightweight minute job only dispatches/retries already-verified shipment notifications; it makes no BuckyDrop API calls. Every batch logs counts for checked, synced, waiting, held and failed records. Each parcel's reason and last error remain available in the authenticated admin audit.
 
-## Scope and matching
+## Operations
 
-Only orders already linked through `buckydrop_shop_order` are considered. Manually created BuckyDrop orders without that association need linking before they can sync. Each parcel's PO references, source SKU and parcel quantity must map unambiguously to Medusa items. Consolidated parcels are filtered to the current order's POs. Split parcels are processed separately. Ambiguous mappings and overlaps with existing manual fulfillments are held for review.
+`BUCKYDROP_TRACKING_SYNC_ENABLED=true` enables syncing. The authenticated `GET /admin/buckydrop/tracking-sync?limit=20&offset=0` endpoint returns a complete summary plus paginated records. It requires a Medusa admin session/token and reveals no customer addresses or supplier credentials.
 
-After eligibility, the job reuses an exact unshipped fulfillment or creates one using Medusa's core fulfillment workflow. It then creates the shipment with the tracking label and enables the existing shipment notification. It never purchases products or submits a new BuckyDrop order. Fulfillment creation itself suppresses notifications.
+The one-off `BUCKYDROP_TRACKING_REPAIR_ON_DEPLOY=true` switch enables the predeploy reconciliation script. It uses the same 24-hour/physical-scan checks. Customer notices are deferred until the new worker is running, then drained from the journal. Turn the switch back off after verifying the release. Routine deploys leave it off.
 
-State lives in the existing integration record's `tracking` JSON (`version: 1`, per-parcel first observation, release reason and successful fulfillment checkpoint); no schema migration is needed. The workflow serializes automatic sync runs per integration record. Native shipped fulfillment labels and parcel metadata allow recovery if shipment succeeds before the integration checkpoint is saved. Successful parcels are retained if another parcel fails.
-
-## Activation and validation
-
-The job is off unless `BUCKYDROP_TRACKING_SYNC_ENABLED=true`; BuckyDrop credentials must also be configured. These local changes do not deploy or enable it.
-
-Before activation, validate an actual linked order's returned parcel/PO/SKU association and physical scan wording with the live account. Review API quota against the number of open linked orders: the hourly job reads order details, then parcel detail and logistics for each unsynchronized parcel. Do not run manual shipment updates concurrently with a sync of the same order. API failures and missing/unknown fields hold release and are logged without triggering shipment.
-
-Verify: label-only parcel stays pending; a scanned parcel under 24 hours stays pending; a scanned parcel over 24 hours attaches the exact MUSE URL and sends one shipment event; rerunning creates no duplicate shipment; split parcels release independently; canceled or ambiguous orders stay held.
+The integration needs a saved order association. Missing supplier-side orders, canceled orders, unknown purchase outcomes, genuinely ambiguous historical lines or conflicting manual tracking are surfaced rather than guessed. API availability is not a shipment signal. No product purchasing, supplier substitution or customer refund is performed by the tracking sync.

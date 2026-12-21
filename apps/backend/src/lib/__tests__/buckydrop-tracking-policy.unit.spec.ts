@@ -18,7 +18,7 @@ describe("BuckyDrop customer tracking release", () => {
     expect(trackingReleaseReason(state, tracking(), 2, now)).toBe("waiting_for_shipment")
     expect(MUSE_TRACKING_URL).toBe("https://musenz.com/track")
   })
-  it.each(["Label created", "Shipment information received", "Awaiting carrier pickup", "Not yet received by carrier", "Pre-advice received", "包裹信息已收到", "Manifest accepted"])("does not treat %s as a scan", description => {
+  it.each(["Label created", "Shipment information received", "Awaiting carrier pickup", "Not yet received by carrier", "Pre-advice received", "包裹信息已收到", "Manifest accepted", "Shipment accepted by seller", "Parcel on the way to carrier warehouse", "Shipment will be in transit once received"])("does not treat %s as a scan", description => {
     expect(hasPhysicalCarrierScan(tracking(description), now)).toBe(false)
   })
   it("requires a valid timestamp and a usable trace state", () => {
