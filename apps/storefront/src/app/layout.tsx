@@ -1,6 +1,6 @@
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
-import { Roboto, Roboto_Condensed } from "next/font/google"
+import localFont from "next/font/local"
 import Script from "next/script"
 import MetaPixel from "@modules/analytics/components/meta-pixel"
 import { META_PIXEL_ID } from "@lib/meta-pixel"
@@ -67,18 +67,24 @@ export const metadata: Metadata = {
   },
 }
 
-const roboto = Roboto({
-  subsets: ["latin"],
+const roboto = localFont({
+  src: [
+    { path: "../../public/email-fonts/roboto-latin.woff2", weight: "300", style: "normal" },
+    { path: "../../public/email-fonts/roboto-latin.woff2", weight: "400", style: "normal" },
+    { path: "../../public/email-fonts/roboto-latin.woff2", weight: "500", style: "normal" },
+    { path: "../../public/email-fonts/roboto-latin.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-roboto",
-  weight: ["300", "400", "500", "700"],
 })
 
-const robotoCondensed = Roboto_Condensed({
-  subsets: ["latin"],
+const robotoCondensed = localFont({
+  src: [
+    { path: "../../public/email-fonts/roboto-condensed-latin.woff2", weight: "400", style: "normal" },
+    { path: "../../public/email-fonts/roboto-condensed-latin.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-roboto-condensed",
-  weight: ["400", "700"],
 })
 
 export default function RootLayout(props: { children: React.ReactNode }) {
