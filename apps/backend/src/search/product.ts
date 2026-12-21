@@ -41,11 +41,14 @@ const source = {
 export const productIndex = defineSearchIndex({
   name: "product", entity: "product", fields,
   settings: { typo_tolerance: { enabled: true } },
+  // New sizes (variant / option-value created) are not listened to: creating a
+  // product emits one event per size, and re-indexing the product for each one
+  // ran the backend out of memory. product.created already indexes every size.
   events: [
     "product.created", "product.updated", "product.deleted",
-    "product-variant.created", "product-variant.updated", "product-variant.deleted",
+    "product-variant.updated", "product-variant.deleted",
     "product-option.created", "product-option.updated", "product-option.deleted",
-    "product-option-value.created", "product-option-value.updated", "product-option-value.deleted",
+    "product-option-value.updated", "product-option-value.deleted",
     "product-tag.updated", "product-tag.deleted", "product-category.updated", "product-category.deleted",
     "product-collection.updated", "product-collection.deleted", "product-type.updated", "product-type.deleted",
     "sales-channel.deleted",
