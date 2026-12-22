@@ -1,6 +1,7 @@
 "use server"
 
 import { publicSdk as sdk } from "@lib/config"
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import { getFulfilmentState } from "@lib/util/fulfilment-state"
 import { isProductOutOfStock } from "@lib/util/product-availability"
 import { sortProducts } from "@lib/util/sort-products"
@@ -41,6 +42,7 @@ const isStorefrontDiscoverableProduct = (product: HttpTypes.StoreProduct) => {
   const title = product.title?.trim().toLowerCase()
 
   return !(
+    isDraftedBrandContent(handle, title) ||
     (handle && STOREFRONT_HIDDEN_PRODUCT_HANDLES.has(handle)) ||
     (title && STOREFRONT_HIDDEN_PRODUCT_TITLES.has(title))
   )

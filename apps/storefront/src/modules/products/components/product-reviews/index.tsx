@@ -1,3 +1,4 @@
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import { HttpTypes } from "@medusajs/types"
 import { getStoreReviewsWithin } from "@lib/data/reviews"
 import { allWrittenMuseReviews, getProductTextReviews, MUSE_REVIEW_SUMMARY } from "@modules/products/data/reviews"
@@ -519,7 +520,7 @@ export default async function ProductReviews({ product, bostonColours, campaignP
   // Reviews are below the purchase controls and have a complete local
   // fallback. Do not make the primary PDP wait on a slow reviews service.
   const storedReviews = await getStoreReviewsWithin()
-  const writtenReviews = storedReviews?.reviews.filter((review) => !review.image_url)
+  const writtenReviews = storedReviews?.reviews.filter((review) => !review.image_url && !isDraftedBrandContent(review.content))
   const bradReview = writtenReviews?.find((review) => review.reviewer_name.trim().toLowerCase() === "brad white")
   const storedWrittenReviews = writtenReviews && bostonColours
     ? [
@@ -532,7 +533,7 @@ export default async function ProductReviews({ product, bostonColours, campaignP
     : writtenReviews ?? null
   const featuredWrittenReviews = storedWrittenReviews?.slice(0, 4) ?? null
   const storedPhotoReviews =
-    storedReviews?.reviews.filter((review) => review.image_url) ?? null
+    storedReviews?.reviews.filter((review) => review.image_url && !isDraftedBrandContent(review.content)) ?? null
   const reviewDateFormatter = new Intl.DateTimeFormat("en-NZ", {
     day: "numeric",
     month: "short",
@@ -838,7 +839,7 @@ export default async function ProductReviews({ product, bostonColours, campaignP
           </details>
         )}
 
-        <PhotoReviews reviews={allDisplayedPhotoReviews} initialCount={bostonColours ? 13 : undefined} />
+        <PhotoReviews reviews={allDisplayedPhotoReviews.filter((review) => !isDraftedBrandContent(review.text))} initialCount={bostonColours ? 13 : undefined} />
 
         <ReviewSubmission productId={product.id} />
       </section>

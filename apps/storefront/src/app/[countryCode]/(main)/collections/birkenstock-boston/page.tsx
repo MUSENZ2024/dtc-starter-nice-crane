@@ -1,4 +1,5 @@
 import { getBostonColours } from "@lib/data/boston"
+import { BIRKENSTOCK_DRAFTED } from "@lib/util/brand-visibility"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getRegion } from "@lib/data/regions"
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 
 export default async function BostonPage({ params }: { params: Promise<{ countryCode: string }> }) {
+  if (BIRKENSTOCK_DRAFTED) notFound()
   const { countryCode } = await params
   const region = await getRegion(countryCode)
   if (!region) notFound()

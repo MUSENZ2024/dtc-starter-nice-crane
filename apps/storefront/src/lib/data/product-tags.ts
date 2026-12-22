@@ -1,6 +1,7 @@
 "use server"
 
 import { publicSdk as sdk } from "@lib/config"
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 
 export type StoreProductTag = {
   id: string
@@ -68,7 +69,7 @@ export const listProductTags = async (
   }
 
   return {
-    product_tags: productTags.map((tag) => ({
+    product_tags: productTags.filter((tag) => !isDraftedBrandContent(tag.value, tag.name)).map((tag) => ({
       ...tag,
       products: tag.products?.filter((product) =>
         product.status ? product.status === "published" : true,

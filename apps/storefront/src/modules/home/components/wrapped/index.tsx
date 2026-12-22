@@ -11,7 +11,7 @@ export default function WrappedHero() {
         <p>The favourites. The pairs you kept on repeat.</p>
         <LocalizedClientLink href="/wrapped" className={styles.button}>Explore your Wrapped <span aria-hidden="true">↗</span></LocalizedClientLink>
       </div>
-      <LocalizedClientLink href="/wrapped" className={styles.heroArt} aria-label="Discover the five pairs in MUSE Wrapped 2026">
+      <LocalizedClientLink href="/wrapped" className={`${styles.heroArt} ${wrappedPairs.length === 4 ? styles.fourPairs : ""}`} aria-label={`Discover the ${wrappedPairs.length} pairs in MUSE Wrapped 2026`}>
         {wrappedPairs.map((pair, index) => (
           <div className={`${styles.heroTile} ${styles[pair.tone]}`} key={pair.handle}>
             <span className={styles.miniRank} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>

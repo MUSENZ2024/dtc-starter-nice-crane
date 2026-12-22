@@ -34,6 +34,13 @@ const getVisibleCategoryLinks = (
   )
   const source = rootCategories.length ? rootCategories : categories
 
+  // Preserve the established main navigation when the catalogue is unavailable.
+  if (!source.length) return [
+    { label: "Footwear", href: "/categories/footwear" },
+    { label: "Outerwear", href: "/categories/outerwear" },
+    { label: "Bags & accessories", href: "/categories/bags" },
+  ]
+
   return [...source]
     .sort(byRankThenName)
     .filter((category) => category.handle && category.handle !== "watches")

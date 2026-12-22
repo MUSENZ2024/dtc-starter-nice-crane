@@ -1,3 +1,4 @@
+import { BIRKENSTOCK_DRAFTED } from "@lib/util/brand-visibility"
 import type { Metadata } from "next"
 import Image from "next/image"
 import { listProducts } from "@lib/data/products"
@@ -9,13 +10,13 @@ import styles from "@modules/home/components/wrapped/wrapped.module.css"
 
 export const metadata: Metadata = {
   title: "Your 2026 sneaker wrapped is here",
-  description: "Your 2026 rotation, top 5 pairs. Explore MUSE's Wrapped edit: Mexico 66, Boston, XT-6, Speedcat OG and Adrian loafers.",
+  description: `Your 2026 rotation. Explore MUSE's Wrapped edit: ${wrappedPairs.map((pair) => pair.name).join(", ")}.`,
   alternates: { canonical: "/wrapped" },
   openGraph: {
     title: "Your 2026 sneaker wrapped is here | MUSE NZ",
-    description: "The favourites. The pairs you kept on repeat. Explore MUSE's top five edit.",
+    description: "The favourites. The pairs you kept on repeat. Explore MUSE's Wrapped edit.",
     url: "/wrapped",
-    images: [{ url: "/campaigns/wrapped-2026/rotation.jpg", width: 1080, height: 1440, alt: "MUSE 2026 rotation, five featured pairs" }],
+    images: BIRKENSTOCK_DRAFTED ? [] : [{ url: "/campaigns/wrapped-2026/rotation.jpg", width: 1080, height: 1440, alt: "MUSE 2026 rotation, five featured pairs" }],
   },
 }
 
@@ -36,7 +37,7 @@ export default async function WrappedPage({ params }: { params: Promise<{ countr
 
       <section className={styles.rotation} aria-labelledby="rotation-title">
         <div className={styles.sectionHeading}>
-          <h2 id="rotation-title">Your 2026 rotation, top 5 pairs</h2>
+          <h2 id="rotation-title">Your 2026 rotation, top {wrappedPairs.length} pairs</h2>
         </div>
         <div className={styles.grid}>
           {wrappedPairs.map((pair, index) => {

@@ -1,4 +1,5 @@
 import { publicSdk as sdk } from "@lib/config"
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import { HttpTypes } from "@medusajs/types"
 
 const CATEGORY_LIST_FIELDS =
@@ -8,9 +9,12 @@ const CATEGORY_DETAIL_FIELDS =
 
 const hideDraftCategoryProducts = (
   categories: HttpTypes.StoreProductCategory[]
-) =>
-  categories.map((category) => ({
+): HttpTypes.StoreProductCategory[] =>
+  categories.filter((category) => !isDraftedBrandContent(category.name, category.handle)).map((category) => ({
     ...category,
+    category_children: category.category_children
+      ? hideDraftCategoryProducts(category.category_children)
+      : category.category_children,
     products: category.products?.filter((product) => {
       const status = (product as HttpTypes.StoreProduct & { status?: string })
         .status

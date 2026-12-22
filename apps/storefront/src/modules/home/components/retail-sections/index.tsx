@@ -1,3 +1,4 @@
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import CampaignImage from "@modules/common/components/campaign-image"
 import Image from "next/image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -42,7 +43,7 @@ export function RetailCategories() {
   ]
   return <section className="muse-retail-categories" aria-labelledby="retail-category-title">
     <div className="muse-retail-section-head"><div><p>Browse faster</p><h2 id="retail-category-title">Shop by category</h2></div><LocalizedClientLink href="/store">Shop all</LocalizedClientLink></div>
-    <div className="muse-category-rail">{tiles.map(([title, image, href]) => <LocalizedClientLink key={title} href={href} className="muse-category-tile">
+    <div className="muse-category-rail">{tiles.filter(([title, , href]) => !isDraftedBrandContent(title, href)).map(([title, image, href]) => <LocalizedClientLink key={title} href={href} className="muse-category-tile">
       {image.includes("/campaigns/") ? <CampaignImage campaign={title === "Sneakers" ? 4 : 5} alt={title} sizes="(max-width: 767px) 68vw, (max-width: 1440px) 18vw, 260px"/> : <Image src={image} alt={title} fill quality={60} sizes="(max-width: 767px) 68vw, (max-width: 1440px) 18vw, 260px" className="object-cover"/>}<span>{title}</span>
     </LocalizedClientLink>)}</div>
   </section>

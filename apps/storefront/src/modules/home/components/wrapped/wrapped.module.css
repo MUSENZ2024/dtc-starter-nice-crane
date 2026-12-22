@@ -60,3 +60,7 @@
 .lavender .miniRank,.lavender .rank{background:var(--wrapped-lavender)}
 .cyan .miniRank,.cyan .rank{background:var(--wrapped-cyan)}
 .coral .miniRank,.coral .rank{background:var(--wrapped-coral)}
+
+.fourPairs .heroTile:first-child{grid-column:auto;aspect-ratio:1.85}
+.fourPairs .heroTile:first-child img{width:100%}
+@media(max-width:700px){.fourPairs .heroTile:first-child{aspect-ratio:2.5}}

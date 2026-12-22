@@ -1,0 +1,216 @@
+{
+  "restore_storefront_content": "Set BIRKENSTOCK_DRAFTED to false in apps/storefront/src/lib/util/brand-visibility.ts and redeploy.",
+  "restore_catalogue_only_when_requested": [
+    {
+      "id": "prod_01KVAEDK3AM5QAA1PZG6479YH2",
+      "handle": "birkenstock-boston-soft-footbed-suede-taupe-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXEQFHYMZHCHSKDM4CBXZ2",
+      "handle": "birkenstock-boston-black",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXF2VE1HMPTVVGBFH4Z694",
+      "handle": "birkenstock-naples-wrapped-suede-leather-taupe",
+      "status": "published",
+      "best_seller": true
+    },
+    {
+      "id": "prod_01KVMXFB9FVS97QY34T5JG5RKK",
+      "handle": "birkenstock-arizona-white",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXFJCW4KF6RNDZT8YK0EH6",
+      "handle": "birkenstock-arizona-mocha",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXFY3GNCA3ANH6G2RDFGKN",
+      "handle": "birkenstock-arizona-taupe",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXG7JND8VT786YJJKBZF6A",
+      "handle": "birkenstock-milano-birko-flor-black",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXNRG3NDAS0YAW8G07BZ9P",
+      "handle": "birkenstock-boston-oiled-leather-black",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXPCTV1CE6AKNZC6PJWWW6",
+      "handle": "birkenstock-boston-soft-footbed-suede-faded-khaki",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXPZNQRZTYHJ2MQZK3D6MR",
+      "handle": "birkenstock-boston-soft-footbed-suede-mocha",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KVMXQRH24XF3FWA2BA2HB99N",
+      "handle": "birkenstock-arizona-matte-black",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KXYBZDVYD0GB77GZQW9NGMSD",
+      "handle": "birkenstock-arizona-matte-black-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KXYC0GN9JD3TS6TJD21XYT9M",
+      "handle": "birkenstock-arizona-taupe-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KXYDJY4CEB1MAQZHXKB8V07C",
+      "handle": "birkenstock-arizona-birko-flor-black-51791-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KXYDMRHT4130SDVE5BP2AGD9",
+      "handle": "birkenstock-arizona-oiled-leather-habana-52533-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KYBRSWZG88Z3A8N00P3N5PTM",
+      "handle": "birkenstock-arizona-black-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KYBS0SYGN2MMWBCJV9X7SY2N",
+      "handle": "birkenstock-arizona-white-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01KZMQ8TCRP567TY6F69NGMDHM",
+      "handle": "birkenstock-boston-soft-footbed-suede-taupe",
+      "status": "published",
+      "best_seller": true
+    },
+    {
+      "id": "prod_01M04CX7S5MVMRR6S7ADRKEP4A",
+      "handle": "birkenstock-arizona-mocha-leather",
+      "status": "published",
+      "best_seller": true
+    },
+    {
+      "id": "prod_01M10GVHZQ4HFBSFH232TZAK1G",
+      "handle": "birkenstock-arizona-soft-footbed-suede-mocha-eu39-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M10HNRXAQ9CT2YGFBJDBEKCM",
+      "handle": "birkenstock-arizona-soft-footbed-matte-leather-mocha-eu43-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M2M461DVR8J70GPDK9V7X655",
+      "handle": "birkenstock-boston-soft-footbed-suede-faded-khaki-eu37-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M30E369RMN0D3DT021ZNHXB2",
+      "handle": "birkenstock-boston-soft-footbed-leather-mocha-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M30EBV21FGFM90J07YAVS7KV",
+      "handle": "birkenstock-kyoto-sand-white-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M30KV1DW1B8Y6MD7DZ0GMSTR",
+      "handle": "birkenstock-boston-soft-footbed-suede-sand-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M30M3ZRDP8MK16GEGE8VMAFJ",
+      "handle": "birkenstock-boston-soft-footbed-suede-mocha-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M30MJJD1SM3TMV9W1YX7NS0C",
+      "handle": "birkenstock-boston-soft-footbed-suede-black-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M4VRX5C5ZPGVWW0J45KSQD1Q",
+      "handle": "birkenstock-boston-black-nz-stock",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M628BFAT6VS68QWC9HDZWNND",
+      "handle": "birkenstock-arizona-stone-khaki",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M7XFFGVJ41R018EAKFJNSV0V",
+      "handle": "birkenstock-milano-birko-flor-black-nz-stock-clearance",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M85J8YYAMMPE8VAN8TEK5133",
+      "handle": "birkenstock-boston-soft-footbed-leather-mocha",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M85J94CNFFGZ6HSKEKM110JM",
+      "handle": "birkenstock-boston-olive",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M85J97DEW9PD6V8F2VTE1MK9",
+      "handle": "birkenstock-boston-pink",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M85J9A2P9KCF13KBNSXTP2BJ",
+      "handle": "birkenstock-boston-soft-footbed-suede-sand",
+      "status": "published",
+      "best_seller": false
+    },
+    {
+      "id": "prod_01M977ASB5NJX1S4QC64KZTWJ9",
+      "handle": "birkenstock-arizona-mocha-leather-nz-stock",
+      "status": "published",
+      "best_seller": true
+    }
+  ],
+  "categories": "Shared categories such as Sandals & Clogs remain active. Only Birkenstock-specific content is hidden."
+}

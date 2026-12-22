@@ -1,3 +1,4 @@
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import { StoreProductTag } from "@lib/data/product-tags"
 
 export type TagFilterOption = {
@@ -149,6 +150,7 @@ const byCountThenLabel = <T extends { count: number; label: string }>(
 
 export const buildDynamicTagFilters = (tags: StoreProductTag[]) => {
   const normalized = tags
+    .filter((tag) => !isDraftedBrandContent(tag.value, tag.name))
     .map(normalizeTag)
     .filter((tag) => tag.value && tag.count > 0)
   const merchTags = normalized.filter(

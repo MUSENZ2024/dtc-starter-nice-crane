@@ -1,5 +1,6 @@
 "use client"
 
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import { logo } from "assets/performance/brand"
 import {
   useCallback,
@@ -168,7 +169,7 @@ export default function MuseNavClient({ categoryLinks, productLinks }: Props) {
   const { countryCode } = useParams()
   const collectionSuggestions = useMemo(
     () => [
-      ...curatedCollections,
+      ...curatedCollections.filter((item) => !isDraftedBrandContent(item.title, item.href)),
       ...categoryLinks.map<SuggestionLink>((category) => ({
         title: category.label,
         subtitle: "Browse this collection",
@@ -798,10 +799,11 @@ function MedusaProductHits({
     const timeout = window.setTimeout(() => {
       searchProductIndex(trimmedQuery, 5).then(async search => {
         if (!current) return
+        const visibleHits = search.hits.filter((hit) => !isDraftedBrandContent(hit.document.title, hit.document.handle, hit.document.brand))
         const data: Preview = {
           count: search.metadata.count, error: false, pricing: true,
-          brands: Array.from(new Set(search.hits.map(hit => hit.document.brand).filter((brand): brand is string => Boolean(brand)))).slice(0, 4),
-          products: search.hits.map(hit => ({ id: hit.id, title: hit.document.title, href: `/products/${hit.document.handle}`, image: hit.document.thumbnail, soldOut: false })),
+          brands: Array.from(new Set(visibleHits.map(hit => hit.document.brand).filter((brand): brand is string => Boolean(brand)))).slice(0, 4),
+          products: visibleHits.map(hit => ({ id: hit.id, title: hit.document.title, href: `/products/${hit.document.handle}`, image: hit.document.thumbnail, soldOut: false })),
         }
         setResult({ query: trimmedQuery, data })
         try {

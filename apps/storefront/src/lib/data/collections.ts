@@ -2,6 +2,7 @@
 
 import { publicSdk as sdk } from "@lib/config"
 import { normalizeCatalogueHandle } from "@lib/util/collection-destinations"
+import { isDraftedBrandContent } from "@lib/util/brand-visibility"
 import { HttpTypes } from "@medusajs/types"
 
 export const retrieveCollection = async (id: string) => {
@@ -13,7 +14,7 @@ export const retrieveCollection = async (id: string) => {
         cache: "force-cache",
       }
     )
-    .then(({ collection }) => collection)
+    .then(({ collection }) => isDraftedBrandContent(collection.title, collection.handle) ? null : collection)
 }
 
 export const listCollections = async (
@@ -39,7 +40,7 @@ export const listCollections = async (
       }
     )
     .then(({ collections }) => ({
-      collections: collections.map((collection) => ({
+      collections: collections.filter((collection) => !isDraftedBrandContent(collection.title, collection.handle)).map((collection) => ({
         ...collection,
         handle: collection.handle ? normalizeCatalogueHandle(collection.handle) : collection.handle,
       })),
@@ -50,6 +51,7 @@ export const listCollections = async (
 export const getCollectionByHandle = async (
   handle: string
 ): Promise<HttpTypes.StoreCollection | null> => {
+  if (isDraftedBrandContent(handle)) return null
   const normalizedHandle = normalizeCatalogueHandle(handle)
   const collection = await sdk.client
     .fetch<HttpTypes.StoreCollectionListResponse>(`/store/collections`, {
