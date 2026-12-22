@@ -1,3 +1,5 @@
+import type { SearchTypes } from "@medusajs/framework/types"
+import { hydrateSearchProducts } from "../lib/product-search-hydration"
 import { defineSearchIndex, graphConsume, graphSeed, search } from "@medusajs/framework/utils"
 import { toProductSearchDocument, type SearchProduct } from "../lib/product-search-document"
 import { resolveSearchProductIds } from "../lib/product-search-events"
@@ -28,11 +30,9 @@ const fields = search.define({
 const source = {
   fields: [
     "id", "title", "subtitle", "description", "handle", "thumbnail", "status", "created_at", "metadata",
-    "sales_channels.id", "categories.id", "categories.name", "categories.handle", "tags.id", "tags.value",
-    "collection.id", "collection.title", "collection.handle", "type.value", "images.url",
-    "options.title", "options.values.value", "variants.sku", "variants.title",
+    "collection.id", "collection.title", "collection.handle", "type.value",
   ],
-  transform: (products: SearchProduct[]) => products.flatMap(product => {
+  transform: async (products: SearchProduct[], context: SearchTypes.SearchIngestionContext) => (await hydrateSearchProducts(products, context.container.query)).flatMap(product => {
     const document = toProductSearchDocument(product)
     return document ? [document] : []
   }),

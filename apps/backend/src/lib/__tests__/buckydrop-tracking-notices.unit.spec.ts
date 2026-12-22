@@ -40,6 +40,19 @@ describe("BuckyDrop parcel customer notification", () => {
     expect((sendTrackedEmail as jest.Mock).mock.calls[0][1]).toMatchObject({ idempotency_key: "stable-parcel-key", source_event_id: "stable-parcel-key" })
     expect(acknowledge).toHaveBeenCalledTimes(1)
   })
+  it("reports the whole parcel shipped when shipping protection is the only unfulfilled service", async () => {
+    order.items.push({ id: "protection", product_id: "prod_01KTX62PPD4TF6AYBE5EDGQ9JK", product_title: "Shipping Protection", quantity: 1, unit_price: 3 })
+    await handler({ event: { data }, container } as any)
+    const props = (template as jest.Mock).mock.calls[0][0]
+    expect(props.items.map((i: any) => i.id)).toEqual(["pink", "taupe"])
+    expect(props.itemsStillToCome).toEqual([])
+    expect((sendTrackedEmail as jest.Mock).mock.calls[0][1].content.subject).toBe("MUSE NZ: Your order has been shipped ✈️")
+  })
+  it("still reports a genuinely unshipped physical item", async () => {
+    order.items.push({ id: "black", product_title: "Black Boston", quantity: 1, unit_price: 150 })
+    await handler({ event: { data }, container } as any)
+    expect((template as jest.Mock).mock.calls[0][0].itemsStillToCome.map((i: any) => i.id)).toEqual(["black"])
+  })
   it("acknowledges a replay without sending again if the ledger already records acceptance", async () => {
     marketing.listEmailMessages.mockResolvedValue([{ status: "sent" }])
     await handler({ event: { data }, container } as any)

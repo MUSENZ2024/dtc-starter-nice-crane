@@ -28,4 +28,23 @@ describe("shipment email items", () => {
     })
     expect(Object.fromEntries(remaining)).toEqual({})
   })
+  it("counts every fulfillment in a parcel even when the order snapshot is stale", () => {
+    expect(Object.fromEntries(getRemainingItemQuantities({
+      orderItems: [{ id: "taupe", quantity: 1 }, { id: "black", quantity: 1 }],
+      fulfillments: [
+        { id: "a", shipped_at: null, items: [{ line_item_id: "taupe", quantity: 1 }] },
+        { id: "b", shipped_at: null, items: [{ line_item_id: "black", quantity: 1 }] },
+      ], currentFulfillmentId: "a", currentFulfillmentIds: ["a", "b"],
+    }))).toEqual({})
+  })
+  it("ignores canceled fulfillments and uses the current order line quantity", () => {
+    expect(Object.fromEntries(getRemainingItemQuantities({
+      orderItems: [{ id: "taupe", quantity: 2, detail: { quantity: 1 } }, { id: "black", quantity: 1 }],
+      fulfillments: [
+        { id: "a", shipped_at: "done", items: [{ line_item_id: "taupe", quantity: 1 }] },
+        { id: "canceled", canceled_at: "done", shipped_at: "done", items: [{ line_item_id: "black", quantity: 1 }] },
+      ], currentFulfillmentId: "a",
+    }))).toEqual({ black: 1 })
+  })
+
 })

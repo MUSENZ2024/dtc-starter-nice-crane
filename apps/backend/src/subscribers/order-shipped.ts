@@ -1,3 +1,4 @@
+import { isBuckyDropShippingProtection } from "../lib/buckydrop-order"
 import { MARKETING_MODULE } from "../modules/marketing"
 import type MarketingModuleService from "../modules/marketing/service"
 import { syncBuckyDropTrackingWorkflow } from "../workflows/sync-buckydrop-tracking"
@@ -28,6 +29,10 @@ type FulfillmentEventData = {
 type OrderLine = {
   id: string
   product_title: string
+  title?: string | null
+  product_id?: string | null
+  product_handle?: string | null
+  variant_id?: string | null
   variant_title?: string | null
   quantity: number
   unit_price: number
@@ -123,6 +128,11 @@ const FULFILLMENT_EMAIL_FIELDS = [
   "order.currency_code",
   "order.items.id",
   "order.items.product_title",
+  "order.items.title",
+  "order.items.product_id",
+  "order.items.product_handle",
+  "order.items.variant_id",
+  "order.items.detail.quantity",
   "order.items.variant_title",
   "order.items.quantity",
   "order.items.unit_price",
@@ -137,6 +147,7 @@ const FULFILLMENT_EMAIL_FIELDS = [
   "order.items.variant.product.images.rank",
   "order.fulfillments.id",
   "order.fulfillments.shipped_at",
+  "order.fulfillments.canceled_at",
   "order.fulfillments.items.line_item_id",
   "order.fulfillments.items.quantity",
   "order.shipping_methods.name",
@@ -230,12 +241,14 @@ export default async function orderShippedHandler({
     const addressDetail = formatAddressLines(shippingAddress)
     const shippingMethodLabel = getShippingMethodLabel(order.shipping_methods?.[0]?.name)
 
-    const itemThumbnails = await resolveLineItemImages(order.items || [], query)
+    const physicalItems = (order.items || []).filter(item => !isBuckyDropShippingProtection(item))
+    const itemThumbnails = await resolveLineItemImages(physicalItems, query)
     const fulfillmentItems = getShipmentItemQuantities(fulfillment.items)
     const remainingItems = getRemainingItemQuantities({
-      orderItems: order.items || [],
+      orderItems: physicalItems,
       fulfillments: order.fulfillments || [],
       currentFulfillmentId: fulfillmentId,
+      currentFulfillmentIds: data.buckydrop_fulfillment_ids,
     })
     const toEmailItem = (item: OrderLine, quantity: number): EmailItem => ({
       id: item.id,
@@ -246,10 +259,10 @@ export default async function orderShippedHandler({
       thumbnail: itemThumbnails[item.id],
       fulfillmentType: getFulfillmentType(item.metadata),
     })
-    const items = (order.items || [])
+    const items = physicalItems
       .filter((item) => fulfillmentItems.has(item.id))
       .map((item) => toEmailItem(item, fulfillmentItems.get(item.id) || 1))
-    const itemsStillToCome = (order.items || [])
+    const itemsStillToCome = physicalItems
       .filter((item) => remainingItems.has(item.id))
       .map((item) => toEmailItem(item, remainingItems.get(item.id) || 1))
 
