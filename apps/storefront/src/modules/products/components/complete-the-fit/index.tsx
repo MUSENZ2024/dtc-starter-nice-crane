@@ -6,6 +6,7 @@ import {
   getRecommendedProducts,
 } from "@lib/util/product-recommendations"
 import { HttpTypes } from "@medusajs/types"
+import { cache } from "react"
 import CompleteTheFitCard from "./quick-add-card"
 import FreeDeliveryMessage from "./free-delivery-message"
 
@@ -18,9 +19,19 @@ const CANDIDATE_PAGE_SIZE = 50
 const CANDIDATE_HYDRATION_LIMIT = 32
 // Recommendation candidates can be reused between page refreshes. Cart writes
 // still validate current prices and availability with Medusa.
-const RECOMMENDATION_REVALIDATE_SECONDS = 15 * 60
+const RECOMMENDATION_REVALIDATE_SECONDS = 60 * 60
 const RECOMMENDATION_INDEX_FIELDS =
   "id,title,handle,status,subtitle"
+
+// Cache by product rather than a different 32-ID combination for every page.
+// A candidate shared by many outfits is downloaded once per market/cache TTL.
+const getRecommendationProduct = cache(async (countryCode: string, id: string) =>
+  listProducts({
+    countryCode,
+    queryParams: { fields: PRODUCT_CANDIDATE_FIELDS, id: [id], limit: 1 },
+    revalidateSeconds: RECOMMENDATION_REVALIDATE_SECONDS,
+  }).then(({ response }) => response.products[0]),
+)
 
 const listRecommendationIndex = async (countryCode: string) => {
   const queryParams = {
@@ -63,19 +74,16 @@ export default async function CompleteTheFit({ product, countryCode }: Props) {
     cartSubtotal,
     limit: CANDIDATE_HYDRATION_LIMIT,
   })
-  const hydratedCandidates = candidatePool.length
-    ? await listProducts({
-        countryCode,
-        queryParams: {
-          fields: PRODUCT_CANDIDATE_FIELDS,
-          id: candidatePool.map((candidate) => candidate.id),
-          limit: CANDIDATE_HYDRATION_LIMIT,
-        },
-        revalidateSeconds: RECOMMENDATION_REVALIDATE_SECONDS,
-      })
-        .then(({ response }) => response.products)
-        .catch(() => [])
-    : []
+  const hydratedCandidates: HttpTypes.StoreProduct[] = []
+  // Bound cold-cache concurrency without changing the candidate pool or rank.
+  for (let offset = 0; offset < candidatePool.length; offset += 8) {
+    const batch = await Promise.all(
+      candidatePool.slice(offset, offset + 8).map((candidate) =>
+        getRecommendationProduct(countryCode, candidate.id).catch(() => undefined),
+      ),
+    )
+    hydratedCandidates.push(...batch.filter((candidate): candidate is HttpTypes.StoreProduct => Boolean(candidate)))
+  }
   const recommendations = getRecommendedProducts({
     sourceProducts: [product],
     candidates: hydratedCandidates,

@@ -27,7 +27,7 @@ async function read(path, cookie) {
     if (path.startsWith('/products/')) assert(guest.html.includes('data-testid="product-container"'), `${path}: missing product content`)
     assert(!/:E\{\"digest\":/.test(guest.html), `${path}: streamed server render error`)
     const ttl = (guest.cacheControl || '').match(/s-maxage=(\d+)\b/)
-    assert(ttl && Number(ttl[1]) <= 60, `${path}: missing or excessive shared-cache freshness`)
+    assert(ttl && Number(ttl[1]) <= 3600, `${path}: missing or excessive shared-cache freshness`)
     assert.doesNotMatch(guest.cacheControl, /private|no-store/, path)
     const shopperA = await read(path, '_medusa_cart_id=cache_probe_a; _medusa_jwt=cache_probe_a')
     const shopperB = await read(path, '_medusa_cart_id=cache_probe_b; _medusa_jwt=cache_probe_b')

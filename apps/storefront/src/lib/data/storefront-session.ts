@@ -33,7 +33,7 @@ export async function getStorefrontSession() {
         // data. This wrapper re-renders on every cart mutation (add,
         // update, remove), so fetching fresh every time was a major source
         // of add-to-cart latency.
-        revalidateSeconds: 60,
+        revalidateSeconds: 3600,
       })
         .then(({ response }) => {
           const productsById = new Map(

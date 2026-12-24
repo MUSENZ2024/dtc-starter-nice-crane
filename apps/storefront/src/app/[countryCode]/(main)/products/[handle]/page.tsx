@@ -26,7 +26,7 @@ const getProductByHandle = cache(async (countryCode: string, handle: string) =>
 // Fail closed if a future change introduces cookies or uncached reads.
 export const dynamic = "error"
 export const dynamicParams = true
-export const revalidate = 60
+export const revalidate = 3600
 export async function generateStaticParams() {
   return []
 }

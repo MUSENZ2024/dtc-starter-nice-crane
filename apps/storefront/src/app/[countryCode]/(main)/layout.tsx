@@ -10,7 +10,7 @@ import Nav from "@modules/layout/templates/nav"
 import WelcomePopup from "@modules/marketing/components/welcome-popup"
 import { MarketingOverlayProvider } from "@modules/marketing/context/marketing-overlay-context"
 
-export const revalidate = 60
+export const revalidate = 3600
 export async function generateStaticParams() {
   return [{ countryCode: "nz" }]
 }

@@ -7,11 +7,11 @@ import { isProductOutOfStock } from "@lib/util/product-availability"
 import { sortProducts } from "@lib/util/sort-products"
 import { HttpTypes } from "@medusajs/types"
 import { ProductFilterParams, SortOptions } from "./products.types"
-import { PRODUCT_CANDIDATE_FIELDS, PRODUCT_LIST_FIELDS } from "./product-fields"
+import { PRODUCT_CANDIDATE_FIELDS, PRODUCT_DETAIL_FIELDS, PRODUCT_LIST_FIELDS } from "./product-fields"
 import { getRegion, retrieveRegion } from "./regions"
 import { normalizeProductQuery, searchAllProductIds, searchProductIndex } from "@lib/search"
 
-const DEFAULT_PRODUCT_REVALIDATE_SECONDS = 60
+const DEFAULT_PRODUCT_REVALIDATE_SECONDS = 60 * 60
 const SHIPPING_PROTECTION_HANDLE = "shipping-protection"
 
 const STOREFRONT_HIDDEN_PRODUCT_HANDLES = new Set([
@@ -100,7 +100,7 @@ export const listProducts = async ({
   countryCode?: string
   regionId?: string
   /**
-   * Override the default 60-second time-based cache. Pass 0 when a caller
+   * Override the default one-hour time-based cache. Pass 0 when a caller
    * explicitly needs fresh data. Cart writes always validate with Medusa.
    */
   revalidateSeconds?: number
@@ -113,7 +113,13 @@ export const listProducts = async ({
     throw new Error("Country code or region ID is required")
   }
 
-  const limit = queryParams?.limit || 12
+  // A unique handle/ID cannot fill twelve slots. Avoid five empty detail
+  // requests when the rich response is split into batches of two.
+  const identifiers = queryParams?.handle ?? queryParams?.id
+  const identifierCount = typeof identifiers === "string"
+    ? 1
+    : Array.isArray(identifiers) && identifiers.length ? identifiers.length : Infinity
+  const limit = Math.min(queryParams?.limit || 12, identifierCount)
   const _pageParam = Math.max(pageParam, 1)
   const offset = _pageParam === 1 ? 0 : (_pageParam - 1) * limit
 
@@ -132,7 +138,11 @@ export const listProducts = async ({
       : await retrieveRegion(regionId!)
   }
 
-  const headers = {}
+  const headers: Record<string, string> = fields === PRODUCT_CANDIDATE_FIELDS || fields === PRODUCT_LIST_FIELDS
+    ? { "x-muse-product-view": "card" }
+    : fields.startsWith(PRODUCT_DETAIL_FIELDS.replace(",variants.images.id", "")) || fields === PRODUCT_DETAIL_FIELDS
+      ? { "x-muse-product-view": "detail" }
+      : {}
 
   const next = {
     revalidate: revalidateSeconds ?? DEFAULT_PRODUCT_REVALIDATE_SECONDS,

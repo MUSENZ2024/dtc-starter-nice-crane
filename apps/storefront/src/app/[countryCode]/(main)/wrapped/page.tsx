@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default async function WrappedPage({ params }: { params: Promise<{ countryCode: string }> }) {
   const { countryCode } = await params
-  const result = await listProducts({ countryCode, queryParams: { handle: wrappedPairs.map(pair => pair.handle), limit: wrappedPairs.length }, revalidateSeconds: 60 }).catch(() => null)
+  const result = await listProducts({ countryCode, queryParams: { handle: wrappedPairs.map(pair => pair.handle), limit: wrappedPairs.length }, revalidateSeconds: 3600 }).catch(() => null)
   const catalogue = new Map(result?.response.products.map(product => [product.handle, product]) ?? [])
 
   return (

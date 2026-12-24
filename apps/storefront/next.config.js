@@ -16,7 +16,7 @@ const nextConfig = {
   reactStrictMode: true,
   // Bound standard Next.js cache expiry. Medusa Cloud's adapter can rewrite
   // the hosted CDN headers; verify those separately after deployment.
-  expireTime: 60,
+  expireTime: 3600,
   logging: {
     fetches: {
       fullUrl: true,

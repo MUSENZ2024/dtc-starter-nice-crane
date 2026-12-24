@@ -25,6 +25,7 @@ import { PostStoreTrackingLookupSchema } from "./store/tracking/validators"
 import { PostStoreItemRequestSchema } from "./store/item-requests/route"
 import { PostAdminItemRequestSchema } from "./admin/item-requests/[id]/route"
 import multer from "multer"
+import { compactProductCards } from "./middleware/compact-product-cards"
 
 const itemRequestUpload = multer({
   storage: multer.memoryStorage(),
@@ -50,7 +51,7 @@ export default defineMiddlewares({
       matcher: "/store/search",
       middlewares: [configureStoreSearch({ allowed_indexes: { product: true } })],
     },
-    { matcher: "/store/products", middlewares: [allowFields("variants.metadata")] },
+    { matcher: "/store/products", method: "GET", middlewares: [allowFields("variants.metadata"), compactProductCards] },
     { matcher: "/store/product-categories", middlewares: [allowFields("products.id", "products.status")] },
     { matcher: "/store/orders", middlewares: [allowFields("fulfillments.labels")] },
     { matcher: "/store/orders/:id", middlewares: [allowFields("fulfillments.labels")] },

@@ -7,7 +7,7 @@ type Props = { params: Promise<{ handle: string }> }
 // Next.js from matching its prerender manifest for unbuilt product paths.
 export const dynamic = "error"
 export const dynamicParams = true
-export const revalidate = 60
+export const revalidate = 3600
 export async function generateStaticParams() {
   return []
 }
