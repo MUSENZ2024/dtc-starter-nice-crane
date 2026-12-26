@@ -1,0 +1,19 @@
+{
+  "item_id": "7614188893",
+  "product_link": "https://weidian.com/item.html?itemID=7614188893",
+  "expected_mapped_variants": 1,
+  "products": [
+    {
+      "handle": "nuptse-vest-green",
+      "product_id": "prod_01KXZGQME4BY6DW8C1886HAK4R",
+      "external_id": "TNF-VEST-GREEN",
+      "variant_id": "variant_01KXZGQMHFPS0TZ8ZR20ZG0JV7",
+      "variant_sku": "MUSE-TNF-VEST-GREEN-BLACK-XXL",
+      "variant_title": "Black / XXL",
+      "supplier_sku": "126836233073",
+      "supplier_colour": "Black",
+      "supplier_size": "ASIA=XXXL",
+      "cost_cny": 170
+    }
+  ]
+}
